@@ -1,0 +1,63 @@
+
+# Task 06 — Disk Error Checking – CHKDSK
+
+## Commands Learned
+
+---
+
+### 1. Online File System Scan
+
+chkdsk C: /scan
+
+- chkdsk — Windows Check Disk utility.
+- C: — Specifies the volume to examine.
+- /scan — Performs an online NTFS file system scan.
+
+Administrator privileges: Required.
+
+Result: Successfully executed. No file system problems found.
+
+---
+
+### 2. Repair Logical File System Errors
+
+chkdsk C: /f
+
+- /f — Fixes logical file system errors.
+- May require scheduling a restart when the system volume is in use.
+
+Status: Reference only; not executed.
+
+---
+
+### 3. Locate Bad Sectors
+
+chkdsk C: /r
+
+- /r — Locates bad sectors and attempts to recover readable information.
+- Includes the functionality of /f.
+- Can take considerably longer to complete.
+
+Status: Reference only; not executed.
+
+---
+
+### 4. Force Volume Dismount
+
+chkdsk C: /x
+
+- /x — Forces the volume to dismount if necessary.
+- Includes the functionality of /f.
+- Can invalidate open file handles.
+
+Status: Reference only; not executed.
+
+---
+
+## Recommended Troubleshooting Approach
+
+1. Perform the diagnostic scan.
+2. Review the results.
+3. Determine whether repair is necessary.
+4. Establish recovery precautions before disruptive repairs.
+5. Verify and document the final results.

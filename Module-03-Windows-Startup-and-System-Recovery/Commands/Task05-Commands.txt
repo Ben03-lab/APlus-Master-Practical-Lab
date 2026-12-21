@@ -1,0 +1,203 @@
+================================================================================
+A+ MASTER PRACTICAL LAB
+MODULE 03 - WINDOWS RECOVERY
+TASK 05 - SYSTEM FILE REPAIR USING SFC AND DISM
+COMMANDS LEARNED
+================================================================================
+
+01. DISM - CHECKHEALTH
+--------------------------------------------------------------------------------
+
+DISM /Online /Cleanup-Image /CheckHealth
+
+Explanation:
+
+DISM           : Deployment Image Servicing and Management.
+/Online        : Targets the currently running Windows installation.
+/Cleanup-Image : Specifies Windows image servicing operations.
+/CheckHealth   : Checks previously recorded corruption indicators.
+
+Initial Result:
+
+The component store is repairable.
+
+Final Result:
+
+No component store corruption detected.
+
+Important:
+
+/Online refers to the running Windows installation, not necessarily
+an internet connection.
+
+
+02. DISM - SCANHEALTH
+--------------------------------------------------------------------------------
+
+DISM /Online /Cleanup-Image /ScanHealth
+
+Explanation:
+
+/ScanHealth : Performs a detailed scan for component store corruption.
+
+Purpose:
+
+Determines whether Windows component store corruption is present.
+
+Actual Result:
+
+No component store corruption detected.
+The operation completed successfully.
+
+
+03. DISM - RESTOREHEALTH
+--------------------------------------------------------------------------------
+
+DISM /Online /Cleanup-Image /RestoreHealth
+
+Explanation:
+
+/RestoreHealth : Scans and attempts to repair the component store.
+
+Purpose:
+
+Repairs corrupted Windows components when necessary.
+
+Note:
+
+This command was reviewed for learning purposes but was not executed.
+Final DISM diagnostics did not indicate a need for repair.
+
+
+04. SYSTEM FILE CHECKER
+--------------------------------------------------------------------------------
+
+sfc /scannow
+
+Explanation:
+
+sfc      : System File Checker.
+/scannow : Scans and attempts to repair protected Windows system files.
+
+Initial Result:
+
+A system repair was pending and required a restart.
+
+Final Result:
+
+Verification 100% complete.
+Windows Resource Protection did not find any integrity violations.
+
+
+05. ADDITIONAL SFC OPTIONS
+--------------------------------------------------------------------------------
+
+sfc /verifyonly
+
+Purpose:
+
+Verifies protected Windows system files without repairing them.
+
+sfc /?
+
+Purpose:
+
+Displays available SFC command parameters.
+
+These additional options were reviewed but not executed.
+
+
+06. RESTART WINDOWS
+--------------------------------------------------------------------------------
+
+Restart-Computer
+
+Explanation:
+
+Restart  : Initiates a restart operation.
+Computer : Identifies the computer being restarted.
+
+Purpose:
+
+Restarts WIN01 and allows pending Windows operations to complete.
+
+Actual Result:
+
+Restarting Windows resolved the condition preventing SFC from running.
+
+
+07. READ DISM DIAGNOSTIC LOG
+--------------------------------------------------------------------------------
+
+Get-Content "C:\Windows\Logs\DISM\dism.log" -Tail 20
+
+Explanation:
+
+Get-Content : Retrieves the contents of a file.
+File path   : Identifies the DISM diagnostic log.
+-Tail       : Retrieves lines from the end of the file.
+20          : Specifies the number of lines to display.
+
+Purpose:
+
+Reviews recent DISM diagnostic entries without displaying the entire
+log file.
+
+Observed Log Entries:
+
+STATUS_SUCCESS
+Image session has been closed.
+Reboot required=no.
+Ending Dism.exe session
+
+
+08. FILTER SFC DIAGNOSTIC LOG ENTRIES
+--------------------------------------------------------------------------------
+
+Select-String -Path "C:\Windows\Logs\CBS\CBS.log" `
+    -Pattern "\[SR\]" |
+    Select-Object -Last 15
+
+Explanation:
+
+Select-String   : Searches text for a matching pattern.
+-Path           : Specifies the file to search.
+-Pattern        : Specifies the search expression.
+\[SR\]          : Matches the literal text [SR].
+Backtick        : Continues the command on another line.
+|               : Passes results to the next command.
+Select-Object   : Selects or limits returned objects.
+-Last 15        : Retrieves the last 15 matching entries.
+
+Regular Expression Note:
+
+Square brackets have special meaning in regular expressions.
+
+The backslashes escape the square brackets so PowerShell searches
+for the literal text [SR].
+
+Observed Log Entries:
+
+[SR] Verify complete
+[SR] Repairing 0 components
+[SR] Repair complete
+
+
+09. IMPORTANT WINDOWS DIAGNOSTIC LOG LOCATIONS
+--------------------------------------------------------------------------------
+
+DISM Log:
+
+C:\Windows\Logs\DISM\dism.log
+
+Component-Based Servicing Log:
+
+C:\Windows\Logs\CBS\CBS.log
+
+Startup Repair Log (previous Task 04):
+
+C:\Windows\System32\Logfiles\Srt\SrtTrail.txt
+
+================================================================================
+END OF COMMANDS REFERENCE
+================================================================================

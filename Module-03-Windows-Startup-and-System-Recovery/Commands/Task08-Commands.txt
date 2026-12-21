@@ -1,0 +1,70 @@
+# TASK 08 — COMMANDS LEARNED
+Module 03 — Windows Startup and System Recovery
+
+---
+
+## COMMAND 01 — Open Windows Recovery Settings
+
+    ms-settings:recovery
+
+Execution environment: Windows Run (Win + R)
+
+Purpose:
+Provides a shortcut to Windows Recovery settings.
+
+Status: Reference shortcut; execution not verified during this task.
+
+---
+
+## COMMAND 02 — Verify Computer and Domain State
+
+    Get-CimInstance -ClassName Win32_ComputerSystem |
+        Select-Object Name, Domain, PartOfDomain, BootupState
+
+Execution environment: Administrator Windows PowerShell
+
+Command breakdown:
+
+- Get-CimInstance: Retrieves system management information.
+- -ClassName: Specifies the CIM class to query.
+- Win32_ComputerSystem: Contains computer system properties.
+- | : Passes the retrieved object to the next command.
+- Select-Object: Selects the specified properties.
+- Name: Displays the computer name.
+- Domain: Displays the configured domain or workgroup.
+- PartOfDomain: Indicates whether the computer belongs to a domain.
+- BootupState: Displays the current Windows boot mode.
+
+Verified output:
+
+    Name   Domain         PartOfDomain   BootupState
+    WIN01  benlab.local   True           Normal boot
+
+Real-world applications:
+
+- Workstation configuration verification
+- Domain membership verification
+- Post-maintenance validation
+- Windows recovery verification
+- PowerShell automation and inventory
+
+---
+
+## OPEN ADMINISTRATOR WINDOWS POWERSHELL
+
+Method 1:
+Win + X → Terminal (Admin)
+
+Method 2:
+Start → Search Windows PowerShell → Run as administrator
+
+Method 3:
+From an existing PowerShell session:
+
+    Start-Process powershell.exe -Verb RunAs
+
+Both elevated Windows Terminal and elevated classic Windows PowerShell provide administrative privileges.
+
+No Windows reset command was executed during this task.
+
+---

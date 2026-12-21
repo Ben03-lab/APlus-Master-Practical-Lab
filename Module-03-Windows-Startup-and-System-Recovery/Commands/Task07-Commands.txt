@@ -1,0 +1,84 @@
+
+# Task 07 — Windows Update Recovery
+
+## Commands Learned
+
+---
+
+### 1. Inspect Windows Update Services
+
+Get-Service -Name wuauserv, BITS, CryptSvc, UsoSvc
+
+Command explanation:
+
+- Get-Service — Retrieves Windows service information.
+- -Name — Specifies the internal service names to query.
+- Commas — Separate multiple service names.
+
+Service descriptions:
+
+- wuauserv — Windows Update.
+- BITS — Background Intelligent Transfer Service.
+- CryptSvc — Cryptographic Services.
+- UsoSvc — Update Orchestrator Service.
+
+Output columns:
+
+- Status — Current running or stopped state.
+- Name — Internal service name.
+- DisplayName — User-friendly service name.
+
+Verified result:
+
+- wuauserv: Running
+- BITS: Stopped
+- CryptSvc: Running
+- UsoSvc: Running
+
+Purpose: Diagnose update-related service status without modifying configuration.
+
+---
+
+### 2. Restart Into Windows Recovery Environment
+
+shutdown /r /o /t 0
+
+Command explanation:
+
+- shutdown — Windows shutdown and restart utility.
+- /r — Restarts the computer.
+- /o — Opens advanced startup options.
+- /t — Specifies the timeout.
+- 0 — Sets the timeout to zero seconds.
+
+Purpose: Access Windows Recovery Environment and advanced troubleshooting options.
+
+Result: WinRE update recovery options successfully accessed.
+
+---
+
+### 3. Verify Windows Startup Mode
+
+Get-CimInstance -ClassName Win32_ComputerSystem | Select-Object Name, BootupState
+
+Command explanation:
+
+- Get-CimInstance — Retrieves management information through CIM.
+- -ClassName — Specifies the CIM class.
+- Win32_ComputerSystem — Provides computer system information.
+- | — Passes objects to the next PowerShell command.
+- Select-Object — Selects specific object properties.
+- Name — Computer name.
+- BootupState — Current Windows startup mode.
+
+Verified result:
+
+WIN01 — Normal boot
+
+Purpose: Confirm normal Windows startup after recovery operations.
+
+---
+
+### PowerShell Learning Point
+
+PowerShell commands can accept multiple values and return structured objects. Pipelines allow administrators to select and process only the information required.

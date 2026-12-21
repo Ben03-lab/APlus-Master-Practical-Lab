@@ -1,0 +1,109 @@
+
+# TASK 09 — COMMANDS LEARNED
+
+## 1. Verify computer information
+
+`Get-CimInstance -ClassName Win32_ComputerSystem | Select-Object Name, Domain, PartOfDomain, BootupState`
+
+Purpose: Retrieve the computer name, domain membership, and startup state.
+
+## 2. Verify operating system information
+
+`Get-CimInstance -ClassName Win32_OperatingSystem | Select-Object Caption, Version, BuildNumber, LastBootUpTime`
+
+Purpose: Retrieve the operating system edition, version, build number, and most recent startup time.
+
+## 3. Launch Event Viewer
+
+`eventvwr.msc`
+
+Purpose: Investigate Windows application, security, setup, and system logs.
+
+## 4. Filter significant system events
+
+`Get-WinEvent -FilterHashtable @{LogName='System'; Id=41,6008,1001,5719; StartTime=(Get-Date).AddDays(-7)} -MaxEvents 10 | Format-List TimeCreated, Id, ProviderName, LevelDisplayName, Message`
+
+Purpose: Retrieve recent matching system events for troubleshooting.
+
+Parameters:
+
+- LogName: Specifies the event log.
+- Id: Specifies the event identifiers.
+- StartTime: Establishes the beginning of the search period.
+- AddDays(-7): Calculates the date seven days earlier.
+- MaxEvents: Limits the returned results.
+- Format-List: Displays selected event properties and messages.
+
+## 5. Verify domain controller connectivity
+
+`ping DC01.benlab.local`
+
+Purpose: Verify basic network reachability and hostname resolution.
+
+## 6. Verify NETLOGON service status
+
+`Get-Service -Name Netlogon`
+
+Purpose: Determine whether the NETLOGON service is running or stopped.
+
+## 7. Discover a domain controller
+
+`nltest /dsgetdc:benlab.local`
+
+Purpose: Locate a domain controller for the specified Active Directory domain.
+
+## 8. Verify the secure channel
+
+`Test-ComputerSecureChannel -Verbose`
+
+Purpose: Test the computer's trust relationship with Active Directory.
+
+- True: Secure channel functioning.
+- False: Secure channel test failed.
+- Verbose: Displays additional diagnostic information.
+
+## 9. Test against a specified domain controller
+
+`Test-ComputerSecureChannel -Server "DC01.benlab.local" -Verbose`
+
+Purpose: Test the secure channel using the specified domain controller.
+
+## 10. Identify the current user
+
+`whoami`
+
+Purpose: Determine the security identity of the current user session.
+
+## 11. Repair the secure channel
+
+`Test-ComputerSecureChannel -Repair -Server "DC01.benlab.local" -Credential (Get-Credential) -Verbose`
+
+Parameters:
+
+- Repair: Attempts to restore the secure channel.
+- Server: Specifies the preferred domain controller.
+- Credential: Supplies authorized credentials.
+- Get-Credential: Prompts securely for credentials.
+- Verbose: Displays diagnostic information.
+
+Use on an authorized domain member computer, not a domain controller.
+
+## 12. Retrieve NETLOGON events since the last startup
+
+`Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='NETLOGON'; Id=5719; StartTime=(Get-CimInstance Win32_OperatingSystem).LastBootUpTime} -ErrorAction SilentlyContinue`
+
+Purpose: Investigate NETLOGON Event 5719 occurrences during the current boot session.
+
+Note: SilentlyContinue suppresses non-terminating errors. Verify the query if no results appear.
+
+## 13. Verify the latest startup time
+
+`Get-CimInstance -ClassName Win32_OperatingSystem | Select-Object LastBootUpTime`
+
+Purpose: Establish a timestamp for correlating startup-related events.
+
+## 14. Retrieve the latest NETLOGON Event 5719
+
+`Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='NETLOGON'; Id=5719} -MaxEvents 1 | Format-List TimeCreated, Id, Message`
+
+Purpose: Identify the most recent matching event and determine whether the problem has recurred.

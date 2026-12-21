@@ -1,0 +1,243 @@
+================================================================================
+A+ MASTER PRACTICAL LAB
+MODULE 03 - WINDOWS RECOVERY
+TASK 03 - COMMANDS LEARNED
+================================================================================
+
+01. OPEN SYSTEM PROTECTION
+--------------------------------------------------------------------------------
+
+Command:
+
+SystemPropertiesProtection.exe
+
+Purpose:
+Opens the System Protection interface directly.
+
+
+02. RETRIEVE WINDOWS RESTORE POINTS
+--------------------------------------------------------------------------------
+
+Command:
+
+Get-ComputerRestorePoint
+
+Explanation:
+
+Get                  : Retrieves existing information.
+ComputerRestorePoint : Represents Windows restore points.
+
+Purpose:
+Lists available restore points.
+
+
+03. DISPLAY SELECTED RESTORE POINT PROPERTIES
+--------------------------------------------------------------------------------
+
+Command:
+
+Get-ComputerRestorePoint |
+    Select-Object SequenceNumber, Description, CreationTime |
+    Format-List
+
+Explanation:
+
+Get-ComputerRestorePoint : Retrieves restore point objects.
+|                        : Passes objects to the next command.
+Select-Object            : Selects specific object properties.
+SequenceNumber           : Restore point identifier.
+Description              : Restore point description.
+CreationTime             : Restore point creation date and time.
+Format-List              : Displays properties vertically.
+
+Verified Results:
+
+Sequence Number : 1
+Restore Type    : Manual
+Creation Date   : December 18, 2026
+Creation Time   : 4:55:01 PM
+
+
+04. OPEN SYSTEM RESTORE
+--------------------------------------------------------------------------------
+
+Command:
+
+rstrui.exe
+
+Purpose:
+Launches the Windows System Restore wizard.
+
+
+05. VERIFY REGISTRY KEY EXISTENCE
+--------------------------------------------------------------------------------
+
+Command:
+
+Test-Path "HKLM:\SOFTWARE\APlusRecoveryLab"
+
+Explanation:
+
+Test-Path        : Checks whether a specified path exists.
+HKLM             : HKEY_LOCAL_MACHINE registry hive.
+SOFTWARE         : Machine-wide software configuration settings.
+APlusRecoveryLab : Temporary registry key used for the exercise.
+
+Verified Results:
+
+Before restoration : True
+After restoration  : False
+
+
+06. CREATE A REGISTRY KEY
+--------------------------------------------------------------------------------
+
+Command:
+
+New-Item -Path "HKLM:\SOFTWARE\APlusRecoveryLab"
+
+Explanation:
+
+New-Item : Creates a new item.
+-Path    : Specifies where the item is created.
+
+Purpose:
+Creates a temporary registry key for the recovery exercise.
+
+
+07. CREATE A REGISTRY VALUE
+--------------------------------------------------------------------------------
+
+Command:
+
+New-ItemProperty -Path "HKLM:\SOFTWARE\APlusRecoveryLab" `
+    -Name "RecoveryTest" `
+    -Value "Created After Restore Point" `
+    -PropertyType String
+
+Explanation:
+
+New-ItemProperty : Creates a new item property.
+-Path            : Specifies the registry key.
+-Name            : Specifies the registry value name.
+-Value           : Specifies the data being stored.
+-PropertyType    : Specifies the registry data type.
+String           : Creates a REG_SZ text value.
+Backtick         : Continues the command on another line.
+
+Verified Registry Value:
+
+RecoveryTest : Created After Restore Point
+
+
+08. RETRIEVE A REGISTRY VALUE
+--------------------------------------------------------------------------------
+
+Command:
+
+Get-ItemProperty -Path "HKLM:\SOFTWARE\APlusRecoveryLab" |
+    Select-Object RecoveryTest
+
+Explanation:
+
+Get-ItemProperty : Retrieves properties of an existing item.
+-Path            : Specifies the item location.
+|                : Passes objects to the next command.
+Select-Object    : Selects specific properties.
+RecoveryTest     : Registry value being retrieved.
+
+
+09. OPEN ADMINISTRATOR WINDOWS POWERSHELL
+--------------------------------------------------------------------------------
+
+Method 1:
+
+Windows + X
+Select Terminal (Admin).
+
+Method 2:
+
+Search for Windows PowerShell.
+Select Run as administrator.
+
+Method 3:
+
+Windows + R
+
+powershell.exe
+
+Ctrl + Shift + Enter
+
+Method 4:
+
+Windows + R
+
+C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+
+Ctrl + Shift + Enter
+
+Approve the UAC prompt.
+
+Purpose:
+Provides access to an elevated Windows PowerShell session.
+
+Method 4 was successfully used when Windows Terminal failed.
+
+
+10. VERIFY ADMINISTRATIVE PRIVILEGES
+--------------------------------------------------------------------------------
+
+Command:
+
+whoami /groups | findstr "S-1-16-12288"
+
+Explanation:
+
+whoami       : Displays current user security information.
+/groups      : Displays access token groups and security labels.
+|            : Passes output to the next command.
+findstr      : Searches command output for a specified string.
+S-1-16-12288 : SID representing High Mandatory Level.
+
+Verified Result:
+
+Mandatory Label\High Mandatory Level
+
+The result was verified in both standalone Administrator PowerShell
+and the repaired Windows Terminal.
+
+
+11. ADDITIONAL POST-RECOVERY VERIFICATION COMMANDS
+--------------------------------------------------------------------------------
+
+Command:
+
+Get-ComputerRestorePoint -LastStatus
+
+Explanation:
+
+-LastStatus : Retrieves the most recent System Restore result.
+
+
+Command:
+
+Get-CimInstance -ClassName Win32_ComputerSystem |
+    Select-Object Name, BootupState
+
+Explanation:
+
+Get-CimInstance      : Retrieves system management information.
+-ClassName           : Specifies the CIM class.
+Win32_ComputerSystem : Contains computer system information.
+Select-Object        : Selects specific properties.
+Name                 : Displays the computer name.
+BootupState          : Displays the current startup state.
+
+Note:
+These additional Task 03 checks were proposed, but their output
+screenshots were not supplied.
+
+
+================================================================================
+END OF COMMANDS REFERENCE
+================================================================================

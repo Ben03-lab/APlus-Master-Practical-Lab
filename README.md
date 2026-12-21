@@ -28,6 +28,7 @@ evidence where applicable.
 
 ---
 
+
 ## Lab Environment
 
 | Component | Specification |
@@ -35,22 +36,30 @@ evidence where applicable.
 | Workstation | HOST01 |
 | Manufacturer | Dell |
 | Model | Dell Tower ECT1250 |
-| Operating System | Windows 11 Home |
+| Host Operating System | Windows 11 Home |
 | Processor | Intel Core Ultra 7 265 |
 | Memory | 64 GB DDR5 |
 | Storage | 2 TB NVMe SSD |
 | Firmware | UEFI |
 | Administration Tools | Windows GUI and PowerShell |
+| Virtualization Platform | VMware Workstation |
+| Virtual Workstation | WIN01 |
+| Guest Operating System | Windows 11 Pro |
+| Enterprise Services | Active Directory and DNS |
+
+---
+
 
 ---
 
 ## Project Roadmap
 
+
 | Module | Title | Status |
 |---|---|---|
 | 01 | Hardware and Firmware | Completed |
 | 02 | Hardware Diagnostics | Completed |
-| 03 | Windows Recovery | Planned |
+| 03 | Windows Startup and System Recovery | Completed |
 | 04 | Drivers and Devices | Planned |
 | 05 | Printers and Peripherals | Planned |
 | 06 | Workstation Deployment | Planned |
@@ -61,6 +70,7 @@ evidence where applicable.
 | 11 | PowerShell Scripts | Planned |
 | 12 | Interview Preparation | Planned |
 | 13 | Final Project Report | Planned |
+
 
 ---
 
@@ -102,7 +112,42 @@ Simulated troubleshooting tickets:
 | STORAGE-002 | Insufficient disk space |
 | STORAGE-003 | Suspected storage device failure |
 
----
+
+### Module 03 — Windows Startup and System Recovery
+
+**Status:** Completed — 9/9 practical tasks
+
+Practical activities:
+
+- Windows Recovery Environment (WinRE)
+- Windows Safe Mode
+- System Restore and Restore Points
+- Windows Startup Repair
+- System File Repair using SFC and DISM
+- Disk Error Checking using CHKDSK
+- Windows Update Recovery
+- Reset This PC and Recovery Options
+- Windows Recovery Support Ticket
+
+Troubleshooting activities:
+
+- System recovery diagnostics
+- Windows startup troubleshooting
+- Windows system file integrity verification
+- Active Directory secure channel repair
+
+Practical achievement:
+
+Identified and resolved a broken Active Directory secure channel
+on a domain-joined Windows 11 workstation using Event Viewer,
+PowerShell, domain controller discovery, and targeted repair.
+
+Successful secure channel operation was independently verified
+following a system restart. Startup NETLOGON events were also
+reviewed, with continued monitoring recommended.
+
+[View Module 03 Documentation](./Module-03-Windows-Startup-and-System-Recovery/)
+
 
 ## Technologies and Tools
 
@@ -120,6 +165,18 @@ Simulated troubleshooting tickets:
 - Storage Sense
 - Optimize Drives
 
+- VMware Workstation
+- Windows Recovery Environment (WinRE)
+- System Restore
+- Windows Startup Repair
+- System File Checker (SFC)
+- Deployment Image Servicing and Management (DISM)
+- Windows Update
+- Active Directory
+- NETLOGON
+- CIM and WMI
+
+
 ---
 
 ## Technical Skills Demonstrated
@@ -136,6 +193,15 @@ Simulated troubleshooting tickets:
 - Technical escalation
 - Help desk troubleshooting
 - Technical documentation
+
+- Windows startup and system recovery
+- Windows Recovery Environment (WinRE)
+- System Restore and recovery points
+- Windows system file integrity verification
+- Windows Update troubleshooting and recovery
+- Active Directory secure channel troubleshooting
+- Windows event log analysis
+- Post-repair system validation
 
 ---
 
@@ -169,18 +235,24 @@ Sensitive information is excluded from public documentation.
 
 ---
 
+
 ## Project Status
 
 **Status:** In Progress
 
 **Started:** December 2026
 
-**Completed Modules:** 01 and 02
+**Completed Modules:** 01, 02, and 03
 
-**Next Module:** Windows Recovery
+**Overall Progress:** 3 of 13 modules (23.1%)
+
+**Latest Milestone:** Module 03 — Windows Startup and System Recovery
+
+**Next Module:** Module 04 — Drivers and Devices
 
 This repository will be updated progressively as additional
 practical modules are completed.
+
 
 ---
 
