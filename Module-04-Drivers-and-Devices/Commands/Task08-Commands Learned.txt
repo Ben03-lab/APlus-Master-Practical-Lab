@@ -1,0 +1,354 @@
+============================================================
+APLUS MASTER PRACTICAL LAB
+MODULE 04 — DRIVERS AND DEVICES
+TASK 08 — COMMANDS LEARNED
+============================================================
+
+Date: December 25, 2026
+System: ADMINPC01
+Status: Completed
+
+============================================================
+01 — BASIC DRIVER INVENTORY
+============================================================
+
+driverquery
+
+Purpose:
+Displays basic Windows system driver information.
+
+Shell:
+CMD or PowerShell.
+
+============================================================
+02 — SYSTEM DRIVER INVENTORY
+============================================================
+
+Get-CimInstance Win32_SystemDriver |
+Select-Object Name, DisplayName, State, StartMode |
+Format-Table -AutoSize
+
+Purpose:
+Displays driver runtime states and startup modes.
+
+============================================================
+03 — SIMPLIFIED DRIVER INVENTORY
+============================================================
+
+Get-CimInstance Win32_SystemDriver |
+Select-Object Name, State, StartMode |
+Format-Table -AutoSize
+
+Purpose:
+Reduces output width and displays the required properties.
+
+============================================================
+04 — FILTER RUNNING DRIVERS
+============================================================
+
+Get-CimInstance Win32_SystemDriver |
+Where-Object { $_.State -eq "Running" } |
+Select-Object Name, State, StartMode |
+Format-Table -AutoSize
+
+Purpose:
+Identifies drivers currently reported as running.
+
+============================================================
+05 — FILTER DISABLED STARTUP CONFIGURATIONS
+============================================================
+
+Get-CimInstance Win32_SystemDriver |
+Where-Object { $_.StartMode -eq "Disabled" } |
+Select-Object Name, State, StartMode |
+Format-Table -AutoSize
+
+Purpose:
+Identifies drivers configured with disabled startup.
+
+Note:
+Disabled startup is not equivalent to Device Manager
+Code 22 and does not necessarily indicate a malfunction.
+
+============================================================
+06 — IDENTIFY NETWORK DRIVER INFORMATION
+============================================================
+
+Get-CimInstance Win32_PnPSignedDriver |
+Where-Object { $_.DeviceClass -eq "NET" } |
+Format-List DeviceName, DriverProviderName, DriverVersion, DriverDate, InfName, IsSigned
+
+Purpose:
+Retrieves network-class device driver information.
+
+============================================================
+07 — TARGETED INTEL NETWORK DRIVER IDENTIFICATION
+============================================================
+
+Get-CimInstance Win32_PnPSignedDriver |
+Where-Object { $_.DeviceClass -eq "NET" -and $_.DeviceName -like "*Intel*" } |
+Format-List DeviceName, DriverProviderName, DriverVersion, DriverDate, InfName, IsSigned, Signer
+
+Purpose:
+Isolates Intel network devices and displays their
+driver information.
+
+PowerShell concepts:
+
+-and
+Requires both conditions to be true.
+
+-like
+Performs wildcard pattern matching.
+
+IsSigned
+Reports whether the driver is digitally signed.
+
+Signer
+Identifies the digital signer.
+
+============================================================
+08 — STORE DRIVER INVENTORY IN A VARIABLE
+============================================================
+
+$drivers = Get-CimInstance Win32_PnPSignedDriver |
+Select-Object DeviceName, DeviceClass, DriverProviderName, DriverVersion, DriverDate, InfName, IsSigned, Signer
+
+Purpose:
+Collects and stores driver information for reuse.
+
+============================================================
+09 — COUNT COLLECTED DRIVER RECORDS
+============================================================
+
+$drivers.Count
+
+Purpose:
+Counts collected inventory records.
+
+Verified Result: 192
+
+============================================================
+10 — INITIAL CSV EXPORT
+============================================================
+
+$drivers | Export-Csv -Path "$env:USERPROFILE\Desktop\ADMINPC01-Driver-Inventory.csv" -NoTypeInformation -Encoding UTF8 -NoClobber
+
+Result:
+DirectoryNotFoundException
+
+Reason:
+The Desktop was redirected to FILESRV01.
+
+Note:
+This destination should not be used without first
+confirming the actual Desktop location.
+
+============================================================
+11 — VERIFY PRESUMED DESKTOP DIRECTORY
+============================================================
+
+Test-Path "$env:USERPROFILE\Desktop"
+
+Purpose:
+Checks whether the presumed local Desktop exists.
+
+Verified Result: False
+
+============================================================
+12 — IDENTIFY ACTUAL DESKTOP DIRECTORY
+============================================================
+
+[Environment]::GetFolderPath("DesktopDirectory")
+
+Purpose:
+Retrieves the configured Windows Desktop path.
+
+Verified Result:
+
+\\FILESRV01\RedirectedFolders\Administrator\Desktop
+
+============================================================
+13 — STORE ACTUAL DESKTOP LOCATION
+============================================================
+
+$desktop = [Environment]::GetFolderPath("DesktopDirectory")
+
+Purpose:
+Stores the configured Desktop path for subsequent use.
+
+============================================================
+14 — VERIFY EXPORT DESTINATION
+============================================================
+
+Test-Path $desktop
+
+Verified Result: True
+
+============================================================
+15 — CONSTRUCT THE REPORT PATH
+============================================================
+
+$path = Join-Path $desktop "ADMINPC01-Driver-Inventory.csv"
+
+Purpose:
+Combines the configured Desktop path with the report
+filename.
+
+============================================================
+16 — CORRECTED CSV EXPORT
+============================================================
+
+$drivers | Export-Csv -Path $path -NoTypeInformation -Encoding UTF8 -NoClobber
+
+Purpose:
+Exports collected driver objects to a CSV report.
+
+Parameters:
+
+-Path
+Specifies the destination.
+
+-NoTypeInformation
+Omits PowerShell type metadata.
+
+-Encoding UTF8
+Uses UTF-8 text encoding.
+
+-NoClobber
+Prevents overwriting an existing report.
+
+Verified Result:
+Completed without a displayed error.
+
+============================================================
+17 — VERIFY CSV FILE EXISTENCE
+============================================================
+
+Test-Path $path
+
+Verified Result: True
+
+============================================================
+18 — COUNT EXPORTED RECORDS
+============================================================
+
+(Import-Csv -Path $path).Count
+
+Verified Result: 192
+
+============================================================
+19 — COMPARE ORIGINAL AND EXPORTED RECORD COUNTS
+============================================================
+
+$drivers.Count -eq (Import-Csv -Path $path).Count
+
+Verified Result: True
+
+Purpose:
+Confirms that the original and exported record counts
+match.
+
+============================================================
+20 — QUERY A SPECIFIC DRIVER IN THE SAVED CSV
+============================================================
+
+Import-Csv -Path $path |
+Where-Object { $_.DeviceClass -eq "NET" -and $_.DeviceName -like "*Intel*" } |
+Format-List
+
+Purpose:
+Inspects the saved Intel driver record without querying
+the operating system again.
+
+Verified Result:
+Sample driver record matched the original inventory.
+
+============================================================
+21 — LOCATE DRIVER STORE DIRECTORIES
+============================================================
+
+Get-ChildItem "$env:windir\System32\DriverStore\FileRepository" -Directory -Filter "net1ic64.inf_*"
+
+Purpose:
+Identifies candidate Driver Store folders by INF name.
+
+Note:
+Additional reference command. Not specifically executed
+during Task 08.
+
+============================================================
+22 — INSPECT WINDOWS DRIVER PACKAGES
+============================================================
+
+Get-WindowsDriver -Online -All |
+Where-Object { $_.Driver -eq "net1ic64.inf" -or $_.OriginalFileName -like "*\net1ic64.inf" } |
+Format-List Driver, OriginalFileName, ProviderName, Version
+
+Purpose:
+Identifies relevant Windows driver packages.
+
+-Online
+Targets the running Windows installation.
+
+-All
+Includes default and third-party drivers.
+
+Note:
+Run in elevated PowerShell. Reference command not
+validated during Task 08.
+
+============================================================
+23 — ENUMERATE THIRD-PARTY DRIVER PACKAGES
+============================================================
+
+pnputil /enum-drivers
+
+Purpose:
+Identifies third-party driver packages, including
+original and published INF names.
+
+Previously practiced in Task 06.
+
+============================================================
+24 — DISCOVER CONFIGURED DOCUMENTS DIRECTORY
+============================================================
+
+[Environment]::GetFolderPath("MyDocuments")
+
+Purpose:
+Retrieves the configured Documents directory.
+
+Additional reference command.
+
+============================================================
+25 — REUSABLE DRIVER REPORT FILENAME
+============================================================
+
+$path = Join-Path $desktop "$env:COMPUTERNAME-Driver-Inventory.csv"
+
+Purpose:
+Uses the current computer name to generate a
+computer-specific inventory filename.
+
+This is a generalized version of the command used
+during the practical exercise.
+
+============================================================
+IMPORTANT TROUBLESHOOTING PRINCIPLES
+============================================================
+
+- Diagnose before changing configurations.
+- Use the correct driver identification properties.
+- Do not assume stopped drivers are defective.
+- Do not manually modify Driver Store files.
+- Verify file destinations before exporting.
+- Do not use Format-Table before Export-Csv.
+- Use NoClobber to protect existing reports.
+- Validate report existence and contents.
+- Distinguish inventory reports from actual driver backups.
+- Store diagnostic reports only in approved locations.
+
+============================================================
+END OF COMMANDS LEARNED
+============================================================

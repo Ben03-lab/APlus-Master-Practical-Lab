@@ -1,0 +1,294 @@
+# Task 06 — Commands Learned
+
+## Windows Driver Store, Backup and Restoration
+
+**Environment:** ADMINPC01 — Windows PowerShell 5.1
+
+---
+
+## Command 01 — Open Device Manager
+
+```powershell
+devmgmt.msc
+```
+
+### Purpose
+
+Opens Device Manager to inspect and manage hardware devices and their associated drivers.
+
+---
+
+## Command 02 — Retrieve Installed Audio Driver Information
+
+```powershell
+Get-CimInstance Win32_PnPSignedDriver |
+Where-Object { $_.DeviceName -eq "High Definition Audio Device" } |
+Select-Object DeviceName, DriverProviderName, DriverVersion, DriverDate, InfName, IsSigned, Signer |
+Format-List
+```
+
+### Parameter Explanation
+
+| Component | Explanation |
+|---|---|
+| Get-CimInstance | Retrieves management information from Windows. |
+| Win32_PnPSignedDriver | Provides information about Plug and Play drivers. |
+| \| | Passes objects to the next command. |
+| Where-Object | Filters returned objects. |
+| $_ | Represents the current pipeline object. |
+| .DeviceName | Accesses the device name property. |
+| -eq | Performs an equality comparison. |
+| Select-Object | Selects specific properties. |
+| Format-List | Displays properties vertically. |
+
+### Result
+
+Successfully retrieved driver provider, version, date, INF filename and reported digital signature information.
+
+---
+
+## Command 03 — Locate a Driver Package
+
+```powershell
+Get-ChildItem "C:\Windows\System32\DriverStore\FileRepository" -Directory -Filter "hdaudio.inf*"
+```
+
+### Parameter Explanation
+
+| Component | Explanation |
+|---|---|
+| Get-ChildItem | Retrieves files and directories. |
+| -Directory | Returns directories only. |
+| -Filter | Filters results using a specified pattern. |
+| hdaudio.inf* | Matches names beginning with hdaudio.inf. |
+| * | Wildcard representing zero or more characters. |
+
+### Result
+
+Located the hdaudio.inf driver package directory.
+
+---
+
+## Command 04 — Inspect Driver Package Files
+
+```powershell
+Get-ChildItem "C:\Windows\System32\DriverStore\FileRepository\hdaudio.inf_amd64_*\*" -File |
+Select-Object Name, Extension, Length, LastWriteTime |
+Format-Table -AutoSize
+```
+
+### Parameter Explanation
+
+| Component | Explanation |
+|---|---|
+| -File | Returns files only. |
+| Name | Displays the filename. |
+| Extension | Displays the file extension. |
+| Length | Displays the file size in bytes. |
+| LastWriteTime | Displays the last modification timestamp. |
+| Format-Table | Displays output in a table. |
+| -AutoSize | Adjusts column widths automatically. |
+
+### Result
+
+Identified hdaudio.inf and HdAudio.sys.
+
+### Troubleshooting Note
+
+The initial command returned no output because the path ended with the directory wildcard. Appending `\*` allowed PowerShell to enumerate files inside matching directories.
+
+---
+
+## Command 05 — Read INF File Contents
+
+```powershell
+Get-Content "C:\Windows\System32\DriverStore\FileRepository\hdaudio.inf_amd64_*\hdaudio.inf" -TotalCount 40
+```
+
+### Parameter Explanation
+
+| Component | Explanation |
+|---|---|
+| Get-Content | Reads file contents. |
+| hdaudio.inf | Identifies the installation information file. |
+| -TotalCount 40 | Displays the first 40 lines. |
+
+### Result
+
+Retrieved driver installation metadata, including the driver version, provider, device class and supporting filename.
+
+---
+
+## Command 06 — Enumerate Third-Party Drivers
+
+```powershell
+pnputil /enum-drivers
+```
+
+### Parameter Explanation
+
+| Component | Explanation |
+|---|---|
+| pnputil | Microsoft Plug and Play Utility. |
+| /enum-drivers | Lists third-party driver packages in the Driver Store. |
+
+### Result
+
+Displayed published names, original names, providers, versions, classes and signer information.
+
+---
+
+## Command 07 — Create a Driver Backup Directory
+
+```powershell
+New-Item -Path "C:\DriverBackup" -ItemType Directory
+```
+
+### Parameter Explanation
+
+| Component | Explanation |
+|---|---|
+| New-Item | Creates a new item. |
+| -Path | Specifies the location and name. |
+| -ItemType | Specifies the type of item. |
+| Directory | Creates a folder. |
+
+### Result
+
+Successfully created C:\DriverBackup.
+
+---
+
+## Command 08 — Export Third-Party Drivers
+
+```powershell
+pnputil /export-driver * "C:\DriverBackup"
+```
+
+### Parameter Explanation
+
+| Component | Explanation |
+|---|---|
+| pnputil | Microsoft Plug and Play Utility. |
+| /export-driver | Exports driver packages. |
+| * | Selects all eligible third-party driver packages. |
+| C:\DriverBackup | Specifies the destination directory. |
+
+### Verified Output
+
+```text
+Total driver packages:     10
+Exported driver packages:  10
+```
+
+### Result
+
+Successfully exported all 10 eligible driver packages.
+
+---
+
+## Command 09 — List Exported Driver Directories
+
+```powershell
+Get-ChildItem "C:\DriverBackup" -Directory |
+Select-Object Name, LastWriteTime |
+Format-Table -AutoSize
+```
+
+### Purpose
+
+Displays exported driver package directories and their last modification timestamps.
+
+### Result
+
+Successfully displayed 10 driver package directories.
+
+---
+
+## Command 10 — Count Exported Driver Directories
+
+```powershell
+(Get-ChildItem "C:\DriverBackup" -Directory).Count
+```
+
+### Parameter Explanation
+
+| Component | Explanation |
+|---|---|
+| ( ) | Groups the command and evaluates its result. |
+| -Directory | Returns directories only. |
+| .Count | Returns the number of resulting objects. |
+
+### Verified Output
+
+```text
+10
+```
+
+---
+
+## Command 11 — Inspect an Exported Driver Package
+
+```powershell
+Get-ChildItem "C:\DriverBackup\vmxnet3.inf_amd64_*\*" -File |
+Select-Object Name, Extension, Length, LastWriteTime |
+Format-Table -AutoSize
+```
+
+### Purpose
+
+Inspects files contained inside the exported VMware VMXNET3 driver package.
+
+### Result
+
+Successfully identified:
+
+- vmxnet3.cat
+- vmxnet3.inf
+- vmxnet3.sys
+
+---
+
+## Command 12 — Restore Driver Packages
+
+**REFERENCE ONLY — NOT EXECUTED**
+
+```powershell
+pnputil /add-driver "C:\DriverBackup\*.inf" /subdirs /install
+```
+
+### Parameter Explanation
+
+| Component | Explanation |
+|---|---|
+| /add-driver | Adds driver packages to the Driver Store. |
+| *.inf | Targets INF installation files. |
+| /subdirs | Searches subdirectories recursively. |
+| /install | Attempts installation on matching devices. |
+
+### Real-World Application
+
+Used to restore compatible driver packages after an operating system installation or during authorized hardware recovery.
+
+This command can modify the system and should be executed only when necessary, using trusted driver packages and an appropriate recovery plan.
+
+---
+
+## Command Summary
+
+| Command | Primary Function |
+|---|---|
+| devmgmt.msc | Open Device Manager |
+| Get-CimInstance | Retrieve system management information |
+| Where-Object | Filter objects |
+| Select-Object | Select properties |
+| Format-List | Display vertical output |
+| Format-Table | Display tabular output |
+| Get-ChildItem | Enumerate files and directories |
+| Get-Content | Read file contents |
+| New-Item | Create files or directories |
+| pnputil /enum-drivers | Enumerate third-party drivers |
+| pnputil /export-driver | Back up drivers |
+| pnputil /add-driver | Stage driver packages |
+
+**Task Status: Completed**

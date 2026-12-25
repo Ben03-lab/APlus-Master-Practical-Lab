@@ -1,0 +1,356 @@
+# A+ MASTER PRACTICAL REFRESHMENT
+
+## Task 07 — Commands Learned
+
+### Hardware Device Diagnostics and Remediation
+
+---
+
+## Command 01 — Open Device Manager
+
+```text
+devmgmt.msc
+```
+
+### Purpose
+
+Opens Windows Device Manager.
+
+### Component Explanation
+
+| Component | Meaning |
+|---|---|
+| devmgmt | Device Management |
+| .msc | Microsoft Management Console saved console file |
+
+### Practical Application
+
+Inspect hardware devices, drivers, configuration errors, and device properties.
+
+---
+
+## Command 02 — Identify Devices Reporting Configuration Errors
+
+```powershell
+Get-CimInstance Win32_PnPEntity |
+Where-Object { $_.ConfigManagerErrorCode -ne 0 } |
+Select-Object Name, Status, ConfigManagerErrorCode, DeviceID |
+Format-Table -AutoSize
+```
+
+### Purpose
+
+Retrieve Plug and Play devices reporting nonzero configuration error codes.
+
+### Parameter-by-Parameter Explanation
+
+| Component | Explanation |
+|---|---|
+| Get-CimInstance | Retrieves instances of a CIM class |
+| Win32_PnPEntity | Represents Windows Plug and Play devices |
+| `\|` | Passes objects to the next command |
+| Where-Object | Filters objects according to a condition |
+| `{ }` | Contains the filtering script block |
+| `$_` | Represents the current pipeline object |
+| `.ConfigManagerErrorCode` | Retrieves the device configuration error code |
+| `-ne` | Not equal to |
+| `0` | No reported configuration problem |
+| Select-Object | Selects specified properties |
+| Name | Device name |
+| Status | Reported device status |
+| ConfigManagerErrorCode | Numeric configuration error |
+| DeviceID | Device identifier |
+| Format-Table | Displays information in a table |
+| -AutoSize | Adjusts displayed column widths |
+
+### Expected Output — Healthy Configuration
+
+No matching devices returned.
+
+### Observed Output — Disabled Audio Device
+
+```text
+Name                         Status    ConfigManagerErrorCode
+----                         ------    ----------------------
+High Definition Audio Device Error     22
+```
+
+### Technician Application
+
+Quickly identify devices with reported configuration problems before performing targeted troubleshooting.
+
+---
+
+## Command 03 — Retrieve Detailed Device Information
+
+```powershell
+Get-PnpDevice -PresentOnly |
+Where-Object { $_.FriendlyName -eq "High Definition Audio Device" } |
+Format-List Status, Class, FriendlyName, InstanceId, Problem
+```
+
+### Purpose
+
+Retrieve detailed information about a specific currently present Plug and Play device.
+
+### Parameter-by-Parameter Explanation
+
+| Component | Explanation |
+|---|---|
+| Get-PnpDevice | Retrieves Plug and Play devices |
+| -PresentOnly | Restricts results to currently present devices |
+| Where-Object | Filters returned devices |
+| `$_` | Current device object |
+| FriendlyName | Human-readable device name |
+| -eq | Equal to |
+| High Definition Audio Device | Target device name |
+| Format-List | Displays selected properties vertically |
+| Status | Current reported device status |
+| Class | Device setup class |
+| InstanceId | Unique device instance identifier |
+| Problem | Symbolic device configuration problem |
+
+### Observed Output — Before Remediation
+
+```text
+Status       : Error
+Class        : MEDIA
+FriendlyName : High Definition Audio Device
+Problem      : CM_PROB_DISABLED
+```
+
+### Observed Output — After Remediation
+
+```text
+Status       : OK
+Class        : MEDIA
+FriendlyName : High Definition Audio Device
+Problem      : CM_PROB_NONE
+```
+
+### Technician Application
+
+Identify the configuration state and problem associated with a particular device.
+
+---
+
+## Command 04 — Enable a Disabled Hardware Device
+
+```powershell
+Get-PnpDevice -PresentOnly |
+Where-Object { $_.FriendlyName -eq "High Definition Audio Device" } |
+Enable-PnpDevice -Confirm
+```
+
+### Purpose
+
+Enable the matching High Definition Audio Device using PowerShell.
+
+### Parameter-by-Parameter Explanation
+
+| Component | Explanation |
+|---|---|
+| Get-PnpDevice | Retrieves Plug and Play devices |
+| -PresentOnly | Retrieves currently present devices |
+| Where-Object | Filters for the target device |
+| FriendlyName | Device display name |
+| -eq | Performs equality comparison |
+| Enable-PnpDevice | Enables the supplied device |
+| -Confirm | Requests confirmation before performing the operation |
+
+### Confirmation Options
+
+| Option | Meaning |
+|---|---|
+| Y | Yes |
+| A | Yes to All |
+| N | No |
+| L | No to All |
+| S | Suspend |
+| ? | Help |
+
+### Observed Action
+
+Entered Y to authorize enabling the audio device.
+
+### Observed Result
+
+The operation completed without reporting an error. Subsequent verification confirmed successful recovery.
+
+### Administrative Considerations
+
+Run the remediation command from an elevated PowerShell session.
+
+Always verify that the correct device has been selected. Multiple devices can share the same FriendlyName.
+
+For production troubleshooting, use a verified InstanceId when necessary to target a single device precisely.
+
+---
+
+## Command 05 — Open Windows Sound Control Panel
+
+```text
+mmsys.cpl
+```
+
+### Purpose
+
+Opens the classic Windows Sound Control Panel.
+
+### Practical Application
+
+- Examine playback devices.
+- Examine recording devices.
+- Verify default audio devices.
+- Review audio properties.
+- Perform an audio playback test.
+
+### Observed Result
+
+Speakers associated with the High Definition Audio Device were identified as the default playback device.
+
+Audible playback was successfully confirmed.
+
+---
+
+## 6. PowerShell Operators and Syntax Reference
+
+| Operator or Symbol | Meaning | Example |
+|---|---|---|
+| `-eq` | Equal to | Error code equals 22 |
+| `-ne` | Not equal to | Error code not equal to 0 |
+| `-like` | Wildcard pattern comparison | Device name contains Audio |
+| `*` | Wildcard matching zero or more characters | `*Audio*` |
+| `$_` | Current pipeline object | `$_.FriendlyName` |
+| `.` | Access an object's property or method | `$_.Status` |
+| `{ }` | Script block | Filtering condition |
+| `\|` | Pipeline | Pass objects between commands |
+| `-` | Introduces a named parameter or operator | `-PresentOnly` |
+
+---
+
+## 7. Troubleshooting PowerShell Mistakes
+
+### Mistake 01 — Misspelled Property Name
+
+Incorrect:
+
+```powershell
+Where-Object { $_.FriedlyName -eq "High Definition Audio Device" }
+```
+
+Correct:
+
+```powershell
+Where-Object { $_.FriendlyName -eq "High Definition Audio Device" }
+```
+
+### Symptom
+
+The command returned no results despite the device being present.
+
+### Root Cause
+
+The property name was misspelled.
+
+### Resolution
+
+Corrected the spelling of FriendlyName.
+
+---
+
+### Mistake 02 — Missing Parameter Hyphen
+
+Incorrect:
+
+```powershell
+Get-PnpDevice PresentOnly
+```
+
+Correct:
+
+```powershell
+Get-PnpDevice -PresentOnly
+```
+
+### Symptom
+
+PowerShell reported that no matching device identifier was found.
+
+### Root Cause
+
+PowerShell interpreted PresentOnly as a positional argument rather than the intended switch parameter.
+
+### Resolution
+
+Added the required hyphen before PresentOnly.
+
+---
+
+## 8. Additional Technician Reference Commands
+
+The following commands are supplementary reference examples and were not independently executed during this exercise.
+
+### Display All Present Devices
+
+```powershell
+Get-PnpDevice -PresentOnly
+```
+
+### Display Currently Present Network Adapters
+
+```powershell
+Get-PnpDevice -PresentOnly -Class Net
+```
+
+### Display Currently Present Multimedia Devices
+
+```powershell
+Get-PnpDevice -PresentOnly -Class MEDIA
+```
+
+### Identify Disabled Devices Specifically
+
+```powershell
+Get-CimInstance Win32_PnPEntity |
+Where-Object { $_.ConfigManagerErrorCode -eq 22 } |
+Select-Object Name, Status, ConfigManagerErrorCode
+```
+
+### Identify Devices Missing Drivers
+
+```powershell
+Get-CimInstance Win32_PnPEntity |
+Where-Object { $_.ConfigManagerErrorCode -eq 28 } |
+Select-Object Name, Status, ConfigManagerErrorCode
+```
+
+### Search for Devices Containing the Word Audio
+
+```powershell
+Get-PnpDevice -PresentOnly |
+Where-Object { $_.FriendlyName -like "*Audio*" }
+```
+
+### Discover Available Device Properties
+
+```powershell
+Get-PnpDevice -PresentOnly |
+Get-Member -MemberType Properties
+```
+
+### View Command Documentation
+
+```powershell
+Get-Help Get-PnpDevice -Examples
+```
+
+---
+
+## 9. Recommended Technician Workflow
+
+**Inspect → Identify → Investigate → Remediate → Verify → Test → Document**
+
+Always perform diagnostic commands before executing commands that modify device configuration.
+
+Do not assume that a command completed successfully solely because it returned no output. Perform independent verification after remediation.

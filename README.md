@@ -28,7 +28,6 @@ evidence where applicable.
 
 ---
 
-
 ## Lab Environment
 
 | Component | Specification |
@@ -41,26 +40,22 @@ evidence where applicable.
 | Memory | 64 GB DDR5 |
 | Storage | 2 TB NVMe SSD |
 | Firmware | UEFI |
-| Administration Tools | Windows GUI and PowerShell |
+| Administration Tools | Windows GUI, CMD and PowerShell |
 | Virtualization Platform | VMware Workstation |
-| Virtual Workstation | WIN01 |
+| Virtual Workstations | WIN01 and ADMINPC01 |
 | Guest Operating System | Windows 11 Pro |
 | Enterprise Services | Active Directory and DNS |
 
 ---
 
-
----
-
 ## Project Roadmap
-
 
 | Module | Title | Status |
 |---|---|---|
 | 01 | Hardware and Firmware | Completed |
 | 02 | Hardware Diagnostics | Completed |
 | 03 | Windows Startup and System Recovery | Completed |
-| 04 | Drivers and Devices | Planned |
+| 04 | Drivers and Devices | Completed |
 | 05 | Printers and Peripherals | Planned |
 | 06 | Workstation Deployment | Planned |
 | 07 | Microsoft 365 Support | Planned |
@@ -68,9 +63,11 @@ evidence where applicable.
 | 09 | Endpoint Networking | Planned |
 | 10 | Help Desk Simulations | Planned |
 | 11 | PowerShell Scripts | Planned |
-| 12 | Interview Preparation | Planned |
-| 13 | Final Project Report | Planned |
+| 12 | Final Project Report | Planned |
 
+Interview preparation and career-readiness activities
+will complement the practical exercises throughout
+the project.
 
 ---
 
@@ -88,6 +85,8 @@ Practical activities:
 - Device Manager inspection
 - Peripheral device identification
 - PowerShell hardware inventory
+
+[View Module 01 Documentation](./Module-01-Hardware-and-Firmware/)
 
 ### Module 02 — Hardware Diagnostics
 
@@ -112,6 +111,7 @@ Simulated troubleshooting tickets:
 | STORAGE-002 | Insufficient disk space |
 | STORAGE-003 | Suspected storage device failure |
 
+[View Module 02 Documentation](./Module-02-Hardware-Diagnostics/)
 
 ### Module 03 — Windows Startup and System Recovery
 
@@ -148,11 +148,71 @@ reviewed, with continued monitoring recommended.
 
 [View Module 03 Documentation](./Module-03-Windows-Startup-and-System-Recovery/)
 
+### Module 04 — Drivers and Devices
+
+**Status:** Completed — 9/9 practical tasks
+
+Practical activities:
+
+- Device Manager and hardware identification
+- Driver properties and hardware ID inspection
+- Manufacturer driver and firmware verification
+- Driver uninstallation and reinstallation
+- Hardware device enablement and disablement
+- Windows Driver Store inspection and driver backup
+- Device error identification and resolution
+- Driver inventory using PowerShell and CMD
+- Driver and device troubleshooting support ticket
+
+Troubleshooting activities:
+
+- Device Manager Code 22 identification and recovery
+- Audio device troubleshooting
+- Network adapter disablement and recovery
+- Driver package inspection and backup
+- Driver compatibility assessment
+- Digital signature and SHA-256 integrity verification concepts
+- PowerShell CIM queries and object filtering
+- CSV diagnostic reporting
+- Redirected folder path troubleshooting
+- Windows audio service diagnostics and recovery
+
+Practical achievements:
+
+Successfully diagnosed and recovered deliberately disabled
+hardware devices using Device Manager and PowerShell.
+
+Inspected the Windows Driver Store and exported third-party
+driver packages using PnPUtil.
+
+Restored a disabled network adapter and validated link status,
+IP configuration, and network connectivity.
+
+Generated a structured driver inventory containing 192 records
+and successfully exported the information to CSV.
+
+Diagnosed a directory path error caused by Desktop folder
+redirection and resolved the issue by identifying the actual
+configured Desktop location.
+
+Investigated a simulated audio failure in which Device Manager
+and PowerShell continued to report a normal audio device status.
+
+Identified the stopped Windows Audio service as the root cause
+and restored audio functionality without reinstalling the
+driver or restarting the workstation.
+
+Both technical recovery and audible playback were verified.
+
+[View Module 04 Documentation](./Module-04-Drivers-and-Devices/)
+
+---
 
 ## Technologies and Tools
 
 - Windows 11
 - Windows PowerShell
+- Command Prompt
 - Task Manager
 - Device Manager
 - System Information
@@ -164,7 +224,6 @@ reviewed, with continued monitoring recommended.
 - Disk Cleanup
 - Storage Sense
 - Optimize Drives
-
 - VMware Workstation
 - Windows Recovery Environment (WinRE)
 - System Restore
@@ -175,26 +234,31 @@ reviewed, with continued monitoring recommended.
 - Active Directory
 - NETLOGON
 - CIM and WMI
-
+- Dell Support
+- Windows Driver Store
+- PnPUtil
+- DriverQuery
+- Windows Service Management
+- Windows Sound Control Panel
+- CSV diagnostic reporting
 
 ---
 
 ## Technical Skills Demonstrated
+
+### Hardware and System Diagnostics
 
 - Computer hardware identification
 - Windows endpoint diagnostics
 - Hardware and firmware verification
 - Memory and storage troubleshooting
 - System performance monitoring
-- PowerShell administration
 - File system diagnostics
 - Storage maintenance
-- User data protection
-- Technical escalation
-- Help desk troubleshooting
-- Technical documentation
 
-- Windows startup and system recovery
+### Windows Startup and System Recovery
+
+- Windows startup troubleshooting
 - Windows Recovery Environment (WinRE)
 - System Restore and recovery points
 - Windows system file integrity verification
@@ -202,6 +266,41 @@ reviewed, with continued monitoring recommended.
 - Active Directory secure channel troubleshooting
 - Windows event log analysis
 - Post-repair system validation
+
+### Drivers and Device Administration
+
+- Hardware ID interpretation
+- Driver compatibility assessment
+- Driver version and provider verification
+- Device Manager error code troubleshooting
+- Driver uninstallation and reinstallation
+- Hardware device enablement and disablement
+- Windows Driver Store inspection
+- Driver package backup
+- Network adapter diagnostics and recovery
+- Windows audio service troubleshooting
+
+### PowerShell Administration
+
+- PowerShell-based system and hardware inventory
+- CIM queries
+- Object filtering and property selection
+- PowerShell pipeline operations
+- Variable and path management
+- CSV export and import
+- Diagnostic report validation
+- Windows service inspection and recovery
+
+### Professional IT Support
+
+- User data protection
+- Technical escalation
+- Help desk troubleshooting
+- Root cause analysis
+- Least-disruptive corrective action
+- Functional verification
+- Technical documentation
+- Professional support-ticket management
 
 ---
 
@@ -228,6 +327,11 @@ Each completed module may include:
 - Troubleshooting tickets
 - Verification screenshots
 
+Documentation and screenshots are maintained separately.
+Screenshots are organized by individual tasks to provide
+traceable technical evidence without cluttering the
+practical reports.
+
 Actual diagnostic results are distinguished from simulated
 troubleshooting scenarios.
 
@@ -235,24 +339,22 @@ Sensitive information is excluded from public documentation.
 
 ---
 
-
 ## Project Status
 
 **Status:** In Progress
 
 **Started:** December 2026
 
-**Completed Modules:** 01, 02, and 03
+**Completed Modules:** 01, 02, 03, and 04
 
-**Overall Progress:** 3 of 13 modules (23.1%)
+**Overall Progress:** 4 of 12 modules (33.3%)
 
-**Latest Milestone:** Module 03 — Windows Startup and System Recovery
+**Latest Milestone:** Module 04 — Drivers and Devices
 
-**Next Module:** Module 04 — Drivers and Devices
+**Next Module:** Module 05 — Printers and Peripherals
 
 This repository will be updated progressively as additional
 practical modules are completed.
-
 
 ---
 

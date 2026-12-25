@@ -1,0 +1,260 @@
+===============================================================================
+                A+ MASTER PRACTICAL REFRESHMENT
+                  MODULE 04 - DRIVERS AND DEVICES
+              TASK 03 - COMMANDS AND TECHNICAL REFERENCE
+===============================================================================
+
+1. OPEN DEVICE MANAGER
+-------------------------------------------------------------------------------
+
+Command:
+
+devmgmt.msc
+
+Purpose:
+Opens Windows Device Manager to inspect and manage hardware devices
+and their associated drivers.
+
+Breakdown:
+
+devmgmt    = Device Management
+.msc       = Microsoft Management Console snap-in file
+
+Common usage:
+
+- Identify hardware components.
+- Inspect device status.
+- Identify missing drivers.
+- Inspect hardware IDs.
+- Update drivers.
+- Roll back drivers.
+- Disable or enable devices.
+- Uninstall devices.
+
+Execution status: Practiced
+
+
+===============================================================================
+2. IDENTIFY COMPUTER MANUFACTURER, MODEL AND ARCHITECTURE
+===============================================================================
+
+Command:
+
+Get-CimInstance Win32_ComputerSystem |
+    Select-Object Manufacturer, Model, SystemType
+
+Purpose:
+Retrieves computer system information required to locate compatible
+drivers and firmware.
+
+Breakdown:
+
+Get
+    PowerShell verb used to retrieve information.
+
+Cim
+    Common Information Model.
+
+Instance
+    An instance of a management class.
+
+Get-CimInstance
+    Retrieves management information from a CIM class.
+
+Win32_ComputerSystem
+    CIM class containing computer system information.
+
+|
+    Pipeline operator that passes objects to the next command.
+
+Select-Object
+    Selects specific properties from the retrieved objects.
+
+Manufacturer
+    Identifies the computer manufacturer.
+
+Model
+    Identifies the computer model.
+
+SystemType
+    Identifies the computer system architecture.
+
+Verified output:
+
+Manufacturer    Model                  SystemType
+------------    --------------------   ------------
+Dell Inc.       Dell Tower ECT1250     x64-based PC
+
+Execution status: Completed
+
+
+===============================================================================
+3. IDENTIFY BIOS VERSION AND SERIAL NUMBER
+===============================================================================
+
+Command:
+
+Get-CimInstance Win32_BIOS |
+    Select-Object Manufacturer, SMBIOSBIOSVersion, SerialNumber
+
+Purpose:
+Retrieves BIOS manufacturer, firmware version and system serial number.
+
+Breakdown:
+
+Win32_BIOS
+    CIM class containing BIOS information.
+
+Manufacturer
+    Identifies the BIOS manufacturer reported by the system.
+
+SMBIOSBIOSVersion
+    Retrieves the BIOS version reported through SMBIOS.
+
+SMBIOS
+    System Management BIOS.
+
+SerialNumber
+    Retrieves the system serial number.
+
+Verified output:
+
+Manufacturer: Dell Inc.
+BIOS Version: 1.20.0
+Serial Number: REDACTED
+
+Security consideration:
+
+Do not publish unredacted serial numbers or service tags in public
+documentation or screenshots.
+
+Execution status: Completed
+
+
+===============================================================================
+4. VERIFY DOWNLOADED FILE INTEGRITY USING SHA-256
+===============================================================================
+
+Command:
+
+Get-FileHash -Path "C:\Path\Driver.exe" -Algorithm SHA256
+
+Purpose:
+Calculates the SHA-256 hash of a downloaded driver or firmware file.
+
+Breakdown:
+
+Get-FileHash
+    Calculates a cryptographic hash for a file.
+
+-Path
+    Specifies the location of the file.
+
+"C:\Path\Driver.exe"
+    Example file location. Replace with the actual file path.
+
+-Algorithm
+    Specifies the hashing algorithm.
+
+SHA256
+    Secure Hash Algorithm producing a 256-bit hash.
+
+Verification procedure:
+
+1. Download the file from the official manufacturer website.
+2. Retrieve the manufacturer's published SHA-256 checksum.
+3. Calculate the downloaded file's SHA-256 hash.
+4. Compare the two values.
+5. Proceed only if the values match and other safety checks pass.
+
+Matching hashes:
+
+The downloaded file matches the content represented by the
+published checksum.
+
+Different hashes:
+
+Do not execute the file.
+Investigate the discrepancy and obtain a trusted copy.
+
+Execution status: Reviewed - Not executed
+
+
+===============================================================================
+5. ADDITIONAL SECURITY REFERENCE - VERIFY DIGITAL SIGNATURE
+===============================================================================
+
+Command:
+
+Get-AuthenticodeSignature -FilePath "C:\Path\Driver.exe"
+
+Purpose:
+Examines the Authenticode digital signature of a Windows executable.
+
+Breakdown:
+
+Get-AuthenticodeSignature
+    Retrieves digital signature information.
+
+-FilePath
+    Specifies the file to inspect.
+
+Expected result for a properly verified signed package:
+
+Status: Valid
+
+Additional verification:
+
+Confirm that the signer is the expected trusted publisher.
+
+Execution status: Additional reference - Not executed
+
+
+===============================================================================
+6. COMMON NAVIGATION PATHS
+===============================================================================
+
+Hardware IDs:
+
+Device Manager
+    > Device Properties
+    > Details
+    > Hardware Ids
+
+Driver Information:
+
+Device Manager
+    > Device Properties
+    > Driver
+
+Automatic Driver Search:
+
+Device Manager
+    > Update Driver
+    > Search automatically for drivers
+
+Manual Driver Installation:
+
+Device Manager
+    > Update Driver
+    > Browse my computer for drivers
+
+Optional Driver Updates:
+
+Settings
+    > Windows Update
+    > Advanced options
+    > Optional updates
+    > Driver updates
+
+Manufacturer Driver Verification:
+
+Dell Support
+    > Identify Product
+    > Drivers & Downloads
+    > All Available Drivers
+    > Filter by Operating System and Category
+
+===============================================================================
+                         END OF COMMAND REFERENCE
+===============================================================================

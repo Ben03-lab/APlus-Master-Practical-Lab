@@ -1,0 +1,141 @@
+============================================================
+APLUS MASTER PRACTICAL LAB
+MODULE 04 - DRIVERS AND DEVICES
+TASK 09 - COMMANDS LEARNED
+============================================================
+
+01 - INSPECT AUDIO DEVICES
+------------------------------------------------------------
+
+Get-PnpDevice -Class Media -PresentOnly |
+Format-Table Status, Class, FriendlyName -AutoSize
+
+Purpose:
+Identify currently present multimedia devices and their
+reported status.
+
+Shell: PowerShell
+Type: Diagnostic
+
+------------------------------------------------------------
+02 - INSPECT AUDIO SERVICES
+------------------------------------------------------------
+
+Get-Service -Name Audiosrv, AudioEndpointBuilder
+
+Purpose:
+Inspect the status of the Windows Audio and Windows Audio
+Endpoint Builder services.
+
+Audiosrv = Windows Audio
+AudioEndpointBuilder = Windows Audio Endpoint Builder
+
+Shell: PowerShell
+Type: Diagnostic
+
+------------------------------------------------------------
+03 - STOP WINDOWS AUDIO SERVICE
+------------------------------------------------------------
+
+Stop-Service -Name Audiosrv
+
+Purpose:
+Stop the Windows Audio service.
+
+Shell: Elevated PowerShell
+Type: Disruptive / Controlled lab simulation
+
+Warning:
+Interrupts audio functionality. Do not execute unnecessarily
+on a production workstation.
+
+------------------------------------------------------------
+04 - START WINDOWS AUDIO SERVICE
+------------------------------------------------------------
+
+Start-Service -Name Audiosrv
+
+Purpose:
+Restore the Windows Audio service when it is stopped and
+starting it is appropriate.
+
+Shell: Elevated PowerShell
+Type: Corrective action
+
+------------------------------------------------------------
+05 - VERIFY AUDIO SERVICE RECOVERY
+------------------------------------------------------------
+
+Get-Service -Name Audiosrv, AudioEndpointBuilder |
+Format-Table Status, Name, DisplayName -AutoSize
+
+Purpose:
+Verify the current state of both audio services using a
+formatted table.
+
+Expected result:
+Both services report Running.
+
+Note:
+Corrected formatting syntax. Do not place a comma before
+-AutoSize. It is a switch, not an object property.
+
+------------------------------------------------------------
+06 - OPEN DEVICE MANAGER
+------------------------------------------------------------
+
+devmgmt.msc
+
+Purpose:
+Inspect hardware devices, warning symbols and driver status.
+
+Shell: Run / CMD / PowerShell
+
+------------------------------------------------------------
+07 - OPEN WINDOWS SOUND CONTROL PANEL
+------------------------------------------------------------
+
+mmsys.cpl
+
+Purpose:
+Inspect playback devices, recording devices and audio
+configuration. Perform functional playback testing.
+
+Verification:
+Playback > Speakers > Right-click > Test
+
+Shell: Run / CMD / PowerShell
+
+------------------------------------------------------------
+08 - POWERSHELL SYNTAX LESSON
+------------------------------------------------------------
+
+Correct property:
+FriendlyName
+
+Incorrect property:
+FriedlyName
+
+Correct formatting:
+Format-Table Status, Name, DisplayName -AutoSize
+
+Incorrect formatting:
+Format-Table Status, Name, DisplayName, -AutoSize
+
+An empty column may indicate an incorrect property name
+or formatting syntax rather than an actual system fault.
+
+============================================================
+FINAL RESULT
+============================================================
+
+Windows Audio: Running
+Windows Audio Endpoint Builder: Running
+Audio playback: Successfully restored
+Sound audible: Confirmed
+Driver reinstallation: Not required
+Computer restart: Not required
+
+============================================================
+END OF DOCUMENT
+============================================================
