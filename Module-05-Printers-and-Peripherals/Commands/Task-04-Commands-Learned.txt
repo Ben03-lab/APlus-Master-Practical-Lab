@@ -1,0 +1,246 @@
+============================================================
+A+ MASTER PRACTICAL LAB
+MODULE 05 - PRINTERS AND PERIPHERALS
+TASK 04 - PRINT QUEUE MANAGEMENT
+============================================================
+
+Author: Benvindo Kiazayamoko
+Date: December 29, 2026
+Environment: HOST01
+Operating System: Windows 11
+Shell: Windows PowerShell 5.1
+
+============================================================
+01. INSPECT PHYSICAL PRINTER CONFIGURATION
+============================================================
+
+Get-Printer -Name "Canon TR8600 series" |
+    Format-List Name, DriverName, PortName, PrinterStatus
+
+Purpose:
+Retrieve the installed printer name, driver, communication
+port, and reported printer status.
+
+Parameters:
+-Name: Specifies the installed printer.
+Format-List: Displays selected properties vertically.
+
+============================================================
+02. VERIFY VIRTUAL PRINTER STATUS
+============================================================
+
+Get-Printer -Name "Microsoft Print to PDF" |
+    Format-List Name, PrinterStatus
+
+Purpose:
+Inspect the current reported virtual printer status.
+
+============================================================
+03. INSPECT VIRTUAL PRINT QUEUE
+============================================================
+
+Get-PrintJob -PrinterName "Microsoft Print to PDF"
+
+Purpose:
+Retrieve current print jobs associated with the virtual printer.
+
+============================================================
+04. INSPECT PHYSICAL PRINT QUEUE
+============================================================
+
+Get-PrintJob -PrinterName "Canon TR8600 series"
+
+Purpose:
+Retrieve current print jobs associated with the Canon printer.
+
+Note:
+No output without an error indicates that no print job
+objects were returned at the time of the query.
+
+============================================================
+05. DISPLAY DETAILED PRINT JOB INVENTORY
+============================================================
+
+Get-PrintJob -PrinterName "Canon TR8600 series" |
+    Format-Table ID, DocumentName, JobStatus, SubmittedTime -AutoSize
+
+Purpose:
+Retrieve and display individual print job information.
+
+Properties:
+ID: Individual print job identifier.
+DocumentName: Name of the submitted document.
+JobStatus: Reported processing status.
+SubmittedTime: Time the job was submitted.
+-AutoSize: Adjusts table column widths for readability.
+
+============================================================
+06. VERIFY PRINT SPOOLER SERVICE
+============================================================
+
+Get-Service -Name Spooler
+
+Purpose:
+Determine whether the Windows Print Spooler service is running.
+
+Verified Result:
+Running
+
+============================================================
+07. DISPLAY PRINT SPOOLER SERVICE CONFIGURATION
+============================================================
+
+Get-Service -Name Spooler |
+    Format-List Name, DisplayName, Status, StartType
+
+Purpose:
+Inspect the internal service name, display name, current
+status, and startup configuration.
+
+Verified Results:
+
+Name        : Spooler
+DisplayName : Print Spooler
+Status      : Running
+StartType   : Automatic
+
+============================================================
+08. VERIFY NETWORK PRINTER REACHABILITY
+============================================================
+
+CMD or PowerShell:
+
+ping 192.168.0.22
+
+Purpose:
+Test network reachability of the printer's identified
+IPv4 address.
+
+Observed Result:
+
+Reply from 192.168.0.17: Destination host unreachable.
+
+Important:
+The responding address was HOST01, not the printer.
+
+Although Windows reported 0% packet loss, there were zero
+successful Echo Replies from the destination printer.
+
+============================================================
+09. INSPECT A SPECIFIC PRINT JOB
+============================================================
+
+Get-PrintJob -PrinterName "Canon TR8600 series" -ID 7 |
+    Format-List ID, DocumentName, JobStatus
+
+Purpose:
+Retrieve detailed information about one specific print job.
+
+Parameters:
+
+-PrinterName: Identifies the target printer queue.
+-ID: Identifies the specific print job.
+
+Note:
+Job ID 7 was specific to this practical exercise.
+
+============================================================
+10. SUSPEND AN INDIVIDUAL PRINT JOB
+============================================================
+
+Suspend-PrintJob -PrinterName "Canon TR8600 series" -ID 7
+
+Purpose:
+Temporarily suspend an individual print job without deleting
+the document from the queue.
+
+Verification:
+
+Get-PrintJob -PrinterName "Canon TR8600 series" -ID 7 |
+    Format-List ID, DocumentName, JobStatus
+
+Verified Status Change:
+
+Normal -> Paused
+
+============================================================
+11. RESUME AN INDIVIDUAL PRINT JOB
+============================================================
+
+Resume-PrintJob -PrinterName "Canon TR8600 series" -ID 7
+
+Purpose:
+Release an individual print job from its suspended state.
+
+Verification:
+
+Get-PrintJob -PrinterName "Canon TR8600 series" -ID 7 |
+    Format-List ID, DocumentName, JobStatus
+
+Note:
+Resuming an individual print job does not resume an entire
+paused printer queue.
+
+============================================================
+12. CANCEL AN INDIVIDUAL PRINT JOB
+============================================================
+
+Remove-PrintJob -PrinterName "Canon TR8600 series" -ID 7
+
+Purpose:
+Cancel and remove a specific queued printing request.
+
+Verification:
+
+Get-PrintJob -PrinterName "Canon TR8600 series"
+
+Expected Result:
+The canceled print job is no longer returned.
+
+============================================================
+13. RESTART AN INDIVIDUAL PRINT JOB
+============================================================
+
+Restart-PrintJob -PrinterName "Canon TR8600 series" -ID 7
+
+Purpose:
+Restart the processing of an existing print job.
+
+NOTE:
+Reference command only. Not practically executed during
+Task 04.
+
+============================================================
+14. FINAL PRINT QUEUE AND SERVICE VERIFICATION
+============================================================
+
+Get-PrintJob -PrinterName "Canon TR8600 series"
+
+Get-Printer -Name "Canon TR8600 series" |
+    Format-List Name, PrinterStatus
+
+Get-Service -Name Spooler
+
+Purpose:
+Confirm that the test print jobs have been removed, inspect
+printer status, and verify that the Print Spooler remains active.
+
+============================================================
+PROFESSIONAL ADMINISTRATIVE PRECAUTIONS
+============================================================
+
+- Always identify the correct printer queue.
+- Retrieve the actual Job ID before modifying a print job.
+- Do not reuse Job ID 7 unless it identifies the intended job.
+- Verify the document name and ownership.
+- Obtain appropriate administrative authorization.
+- Avoid canceling unrelated print jobs.
+- Avoid unnecessarily restarting the Print Spooler service.
+- Verify the result after each corrective action.
+- Confirm that test jobs have been removed before restoring
+  physical printing functionality.
+- Independently validate printer status and actual output.
+
+============================================================
+END OF TASK 04 - COMMANDS LEARNED
+============================================================

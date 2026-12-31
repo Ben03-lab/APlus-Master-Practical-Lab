@@ -1,0 +1,49 @@
+TASK 02 - PRINTER INSTALLATION AND CONFIGURATION
+================================================
+
+WINDOWS PRINTER MANAGEMENT
+--------------------------
+ms-settings:printers
+
+Purpose:
+Opens Windows Printers & scanners settings.
+
+
+PRINTER INVENTORY VERIFICATION
+------------------------------
+Get-Printer | Format-List Name, DriverName, PortName, PrinterStatus
+
+Purpose:
+Displays installed printer properties.
+
+
+TARGETED PRINTER INVENTORY
+--------------------------
+Get-Printer -Name "*Canon*" | Format-List Name, DriverName, PortName, PrinterStatus
+
+Purpose:
+Retrieves installed printers containing Canon
+in their names.
+
+-Name : Specifies a printer name or pattern.
+*     : Wildcard matching zero or more characters.
+
+
+PRINT QUEUE VERIFICATION
+------------------------
+Get-PrintJob -PrinterName "Canon TR8600 series"
+
+Purpose:
+Retrieves current print jobs for the specified
+printer queue.
+
+Verified result:
+No jobs returned after intentional cancellation.
+
+
+TERMINOLOGY
+-----------
+IPP : Internet Printing Protocol
+WSD : Web Services for Devices
+PGBK: Pigment Black
+BK  : Black

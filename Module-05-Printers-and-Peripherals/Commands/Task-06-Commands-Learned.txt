@@ -1,0 +1,215 @@
+
+TASK 06 — PRINTER DRIVERS AND PORTS
+==================================================
+
+Date: December 30, 2026
+Environment: HOST01 — Windows 11
+
+COMMAND 01 — OPEN PRINTER SETTINGS
+--------------------------------------------------
+
+ms-settings:printers
+
+Purpose:
+Directly opens Windows Printers & Scanners settings through the Run dialog.
+
+COMMAND 02 — OPEN PRINT SERVER PROPERTIES
+--------------------------------------------------
+
+printui.exe /s
+
+printui.exe: Windows Printer User Interface utility.
+/s: Opens Print Server Properties.
+
+COMMAND 03 — RETRIEVE REGISTERED PRINTER DRIVERS
+--------------------------------------------------
+
+Get-PrinterDriver
+
+Purpose:
+Lists registered printer drivers, architecture, driver model, and manufacturer.
+
+COMMAND 04 — ORGANIZE DRIVER INFORMATION
+--------------------------------------------------
+
+Get-PrinterDriver | Format-List Name, Manufacturer, PrinterEnvironment, MajorVersion
+
+| : Passes objects to the next command.
+Format-List: Displays properties vertically.
+Name: Driver name.
+Manufacturer: Driver manufacturer.
+PrinterEnvironment: Driver architecture.
+MajorVersion: Driver model generation.
+
+COMMAND 05 — RETRIEVE SPECIFIC DRIVER PROPERTIES
+--------------------------------------------------
+
+Get-PrinterDriver -Name "Microsoft IPP Class Driver" | Format-List *
+
+Get-PrinterDriver -Name "Canon TR8600 series FAX" | Format-List *
+
+-Name: Identifies the requested driver.
+Format-List *: Displays all available properties.
+
+Important properties:
+- Manufacturer
+- PrinterEnvironment
+- MajorVersion
+- DriverVersion
+- Path
+- InfPath
+- ConfigFile
+- DataFile
+- DependentFiles
+- IsPackageAware
+- PrintProcessor
+- Monitor
+
+COMMAND 06 — COUNT REGISTERED DRIVERS
+--------------------------------------------------
+
+(Get-PrinterDriver).Count
+
+(): Evaluates the enclosed command first.
+.Count: Retrieves the number of returned objects.
+
+Total identified from inventory and grouping: 8
+
+COMMAND 07 — GROUP DRIVERS BY MANUFACTURER
+--------------------------------------------------
+
+Get-PrinterDriver | Group-Object Manufacturer
+
+Group-Object: Groups objects according to shared property values.
+
+Verified results:
+Microsoft: 7
+Canon: 1
+
+COMMAND 08 — GROUP DRIVERS BY DRIVER MODEL
+--------------------------------------------------
+
+Get-PrinterDriver | Group-Object MajorVersion
+
+Verified results:
+Type 3: 3
+Type 4: 5
+
+COMMAND 09 — FORMAT GROUPED RESULTS
+--------------------------------------------------
+
+Get-PrinterDriver | Group-Object Manufacturer | Format-Table Name, Count -AutoSize
+
+Purpose:
+Displays only group names and counts.
+
+-AutoSize: Adjusts table column widths.
+
+Reference variation introduced during the exercise. This formatted variation was not independently verified in the submitted screenshots.
+
+COMMAND 10 — RETRIEVE REGISTERED PRINTER PORTS
+--------------------------------------------------
+
+Get-PrinterPort
+
+Purpose:
+Lists registered printer communication ports.
+
+COMMAND 11 — DISPLAY DETAILED PORT INFORMATION
+--------------------------------------------------
+
+Get-PrinterPort | Format-List Name, Description, PortMonitor
+
+Name: Registered port identifier.
+Description: Port category or description.
+PortMonitor: Component managing communication through the port.
+
+COMMAND 12 — COUNT REGISTERED PORTS
+--------------------------------------------------
+
+(Get-PrinterPort).Count
+
+Verified result: 12
+
+COMMAND 13 — MAP PRINTERS, DRIVERS AND PORTS
+--------------------------------------------------
+
+Get-Printer | Format-List Name, DriverName, PortName
+
+Purpose:
+Identifies the driver and communication port assigned to each printer queue.
+
+COMMAND 14 — STORE A PRINTER OBJECT
+--------------------------------------------------
+
+$printer = Get-Printer -Name "Canon TR8600 series"
+
+$printer: PowerShell variable.
+=: Assignment operator.
+Get-Printer: Retrieves the printer object.
+-Name: Identifies the selected printer.
+
+COMMAND 15 — INSPECT THE STORED OBJECT
+--------------------------------------------------
+
+$printer | Format-List Name, DriverName, PortName, PrinterStatus
+
+Purpose:
+Displays selected properties of the stored printer object.
+
+COMMAND 16 — DYNAMIC DRIVER RETRIEVAL
+--------------------------------------------------
+
+Get-PrinterDriver -Name $printer.DriverName | Format-List Name, Manufacturer, MajorVersion, PrinterEnvironment
+
+$printer.DriverName:
+Extracts the assigned driver name from the printer object and uses it as the parameter value.
+
+COMMAND 17 — DYNAMIC PORT RETRIEVAL
+--------------------------------------------------
+
+Get-PrinterPort -Name $printer.PortName | Format-List Name, Description, PortMonitor
+
+$printer.PortName:
+Extracts the assigned port name from the printer object.
+
+Purpose:
+Retrieves the port configuration without manually entering the complete port identifier.
+
+KEYBOARD SHORTCUTS — QUICK REFERENCE
+--------------------------------------------------
+
+Windows + R : Open Run
+Windows + X : Open Quick Link menu
+Windows + Shift + S : Capture screenshot
+Alt + Tab : Switch between applications
+Ctrl + C : Cancel terminal input when no text is selected
+Ctrl + Shift + C : Copy in Windows Terminal
+Ctrl + Shift + V : Paste in Windows Terminal
+Ctrl + Shift + T : Open new terminal tab
+Ctrl + Shift + W : Close current terminal tab
+Ctrl + - : Reduce terminal font size
+Ctrl + + : Increase terminal font size
+Ctrl + 0 : Reset terminal font size
+Up Arrow : Retrieve previous command
+Tab : Command or parameter completion
+Shift + Tab : Reverse completion
+
+Terminal bindings are default reference shortcuts and may be customized. Not every shortcut was independently practiced during this task.
+
+IMPORTANT FORMATTING NOTES
+--------------------------------------------------
+
+Format-List:
+Best suited for detailed properties and long values.
+
+Format-Table:
+Best suited for compact comparisons.
+
+-AutoSize:
+Supported by Format-Table, not Format-List.
+
+Group-Object:
+Useful for classification, counting, inventory, auditing, and reporting.
+
+END OF TASK 06 COMMANDS

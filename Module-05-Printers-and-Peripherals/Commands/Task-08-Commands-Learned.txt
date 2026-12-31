@@ -1,0 +1,123 @@
+# Module 05 — Task 08
+# Peripheral Device Troubleshooting
+# Commands Learned
+
+## 1. Device Manager
+
+devmgmt.msc
+
+Purpose: Open Device Manager.
+
+## 2. Device inventory
+
+Get-PnpDevice
+
+Purpose: Display known Plug and Play devices, including retained device records.
+
+Get-PnpDevice -PresentOnly
+
+Purpose: Display currently present Plug and Play devices.
+
+(Get-PnpDevice -PresentOnly).Count
+
+Purpose: Count present device entries.
+
+## 3. Filter multiple device classes
+
+Get-PnpDevice -PresentOnly | Where-Object Class -in "Mouse", "Keyboard", "HIDClass", "Camera", "USB", "Bluetooth", "AudioEndpoint"
+
+Purpose: Display selected peripheral device classes.
+
+## 4. Device classification
+
+Get-PnpDevice -PresentOnly | Group-Object Class
+
+Get-PnpDevice -PresentOnly | Group-Object Class | Format-Table Name, Count -AutoSize
+
+Purpose: Group devices by class and display their quantities.
+
+## 5. Abnormal device status
+
+Get-PnpDevice -PresentOnly | Where-Object Status -ne "OK"
+
+Get-PnpDevice -PresentOnly | Where-Object Status -ne "OK" | Format-Table Status, Class, FriendlyName -AutoSize
+
+Purpose: Identify devices with statuses other than OK.
+
+## 6. Identify a specific device class
+
+Get-PnpDevice -PresentOnly -Class Mouse
+
+Get-PnpDevice -PresentOnly -Class Mouse | Format-List Status, FriendlyName, InstanceId
+
+Purpose: Identify present mouse devices and their unique instance identifiers.
+
+## 7. Capture device inventory using variables
+
+$before = Get-PnpDevice -PresentOnly -Class Mouse
+
+$after = Get-PnpDevice -PresentOnly -Class Mouse
+
+Purpose: Store device inventories before and after a hardware change.
+
+## 8. Compare device inventories
+
+Compare-Object $before $after -Property InstanceId
+
+Purpose: Identify differences between the two inventories.
+
+=> indicates an entry found only in the after inventory.
+
+<= indicates an entry found only in the before inventory.
+
+## 9. Automatically extract the new device identifier
+
+$mouseID = (Compare-Object $before $after -Property InstanceId | Where-Object SideIndicator -eq "=>").InstanceId
+
+$mouseID
+
+Purpose: Extract, store, and display the newly connected device identifier.
+
+If multiple devices are detected, inspect the results before selecting a particular device.
+
+## 10. Targeted device inspection
+
+Get-PnpDevice -InstanceId $mouseID
+
+Get-PnpDevice -InstanceId $mouseID | Format-List Status, Class, FriendlyName, InstanceId
+
+Purpose: Inspect a specific device without relying on its friendly name.
+
+## 11. PowerShell operators
+
+-eq : Equal to
+
+-ne : Not equal to
+
+-in : Belongs to a specified collection
+
+| : Pass objects through the pipeline
+
+= : Assign a value to a variable
+
+.Count : Retrieve the number of objects
+
+.InstanceId : Retrieve the object's InstanceId property
+
+## 12. Keyboard shortcuts
+
+Win + R — Open Run.
+
+Ctrl + L — Clear the PowerShell display.
+
+Ctrl + R — Search command history.
+
+Ctrl + C — Cancel command execution when no text is selected.
+
+Ctrl + Shift + T — Open a new Windows Terminal tab.
+
+Ctrl + Tab — Switch terminal tabs.
+
+Ctrl + Shift + W — Close the current terminal tab.
+
+Terminal shortcuts use default configurable bindings.

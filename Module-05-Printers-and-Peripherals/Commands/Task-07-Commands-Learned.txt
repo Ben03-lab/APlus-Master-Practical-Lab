@@ -1,0 +1,222 @@
+# Module 05 — Task 07
+# Network Printers and Printer Sharing
+# Commands Learned
+
+## Windows quick access
+
+ms-settings:printers
+Purpose: Open Printers & scanners settings.
+
+control /name Microsoft.CredentialManager
+Purpose: Open Credential Manager.
+
+\\HOST01
+Purpose: Browse shared network resources on HOST01 using Run or File Explorer.
+
+\\HOST01\Canon-TR8600-Lab
+Purpose: Address the shared printer using its UNC path.
+
+## Network adapter identification
+
+Get-NetIPConfiguration
+Purpose: Display adapter IP configuration, gateways and DNS servers.
+
+Get-NetAdapter
+Purpose: Display network adapters.
+
+Get-NetAdapter -Physical
+Purpose: Display physical network adapters.
+
+Get-NetAdapter -Physical | Where-Object Status -eq "Up"
+Purpose: Display connected physical adapters.
+
+Get-NetIPConfiguration -InterfaceAlias "Ethernet"
+Purpose: Inspect a specific network adapter.
+
+Get-NetIPConfiguration -InterfaceIndex 22
+Purpose: Inspect an adapter using its interface index.
+
+ipconfig
+Purpose: Display basic TCP/IP configuration.
+
+ipconfig /all
+Purpose: Display detailed TCP/IP configuration.
+
+## Network reachability
+
+ping 192.168.0.22
+Purpose: Test ICMP reachability.
+
+Test-NetConnection 192.168.0.22
+Purpose: Test basic network connectivity.
+
+Test-NetConnection 192.168.0.22 -InformationLevel Detailed
+Purpose: Display detailed connectivity, source address, interface and routing information.
+
+## MAC address and routing
+
+arp -a
+Purpose: Display cached IPv4-to-MAC address mappings.
+
+Get-NetNeighbor
+Purpose: Display network neighbor entries.
+
+Get-NetNeighbor -IPAddress 192.168.0.22
+Purpose: Identify the neighbor entry associated with a specific IP address.
+
+Get-NetNeighbor -IPAddress 192.168.0.22 | Format-List IPAddress, LinkLayerAddress, State, InterfaceAlias
+Purpose: Display useful network identity and interface properties.
+
+Find-NetRoute -RemoteIPAddress 192.168.0.22
+Purpose: Identify the preferred route and local IP for a destination.
+
+route print
+Purpose: Display the Windows routing table.
+
+## Individual TCP port testing
+
+Test-NetConnection 192.168.0.22 -Port 9100
+
+Test-NetConnection 192.168.0.22 -Port 515
+
+Test-NetConnection 192.168.0.22 -Port 631
+
+Test-NetConnection 192.168.0.17 -Port 445
+
+Test-NetConnection HOST01 -Port 445
+
+Purpose: Test network printing and SMB port connectivity.
+
+## Automated port testing
+
+9100, 515, 631 | ForEach-Object { Test-NetConnection 192.168.0.22 -Port $_ }
+
+Explanation:
+
+9100, 515, 631 = List of port numbers.
+
+| = Pipeline that passes objects into the next command.
+
+ForEach-Object = Executes an operation for every input object.
+
+$_ = Current port number being processed.
+
+## Printer inventory
+
+Get-Printer
+
+Get-Printer | Format-Table Name, DriverName, PortName
+
+Get-Printer | Format-Table Name, Type, PrinterStatus
+
+Get-Printer | Format-List Name, DriverName, PortName, Shared, ShareName, PrinterStatus
+
+Get-Printer | Format-List Name, Type, ComputerName, DriverName, PortName, PrinterStatus
+
+Purpose: Inspect printer queues, drivers, ports, sharing and status.
+
+## Targeted printer inspection
+
+$printer = Get-Printer -Name "Canon TR8600 - TCP-IP Lab"
+
+$printer | Format-List Name, DriverName, PortName, Shared, ShareName, PrinterStatus, Location, Comment
+
+Get-PrinterDriver -Name $printer.DriverName | Format-List Name, Manufacturer, MajorVersion, PrinterEnvironment
+
+Get-PrinterPort -Name $printer.PortName | Format-List *
+
+Purpose: Reuse a printer object to inspect its associated driver and port.
+
+## Network profile
+
+Get-NetConnectionProfile
+
+Get-NetConnectionProfile -InterfaceAlias "Ethernet" | Format-List Name, InterfaceAlias, NetworkCategory
+
+Purpose: Identify the network profile of a particular interface.
+
+## Windows identity and sessions
+
+hostname
+Purpose: Identify the local computer.
+
+whoami
+Purpose: Identify the currently authenticated user.
+
+quser
+Purpose: Display user sessions.
+
+## SMB connections and authentication
+
+net use
+Purpose: Display existing network connections.
+
+Get-SmbConnection
+Purpose: Inspect active SMB connections. Use elevated PowerShell if access is denied.
+
+Get-SmbConnection | Format-List ServerName, ShareName, UserName, Credential, NumOpens
+
+cmdkey /list
+Purpose: List stored credential targets and usernames without revealing passwords.
+
+## Shared printer installation
+
+Add-Printer -ConnectionName "\\HOST01\Canon-TR8600-Lab"
+
+Purpose: Install a shared printer using its UNC path.
+
+## Useful printing commands
+
+Get-PrintJob -PrinterName "Canon TR8600 - TCP-IP Lab"
+Purpose: Inspect jobs in the specified queue.
+
+Get-Service Spooler
+Purpose: Check the Print Spooler service.
+
+## Network port reference
+
+TCP 9100 — RAW printing
+
+TCP 515 — LPR/LPD printing
+
+TCP 631 — IPP printing
+
+TCP 445 — SMB sharing
+
+UDP 3702 — WS-Discovery
+
+UDP 161 — SNMP queries
+
+UDP 162 — SNMP traps
+
+TCP 80 — HTTP
+
+TCP 443 — HTTPS
+
+Only TCP 9100, 515, 631 and 445 were tested in this exercise. Some basic and alternative command forms above are reference examples rather than individually verified lab commands.
+
+## Keyboard shortcuts
+
+Win + R — Open Run.
+
+Win + X — Open Windows Quick Link menu.
+
+Ctrl + Shift + Enter — Launch selected application as administrator.
+
+Ctrl + L — Clear the PowerShell display using PSReadLine.
+
+Ctrl + R — Search PowerShell command history.
+
+Ctrl + C — Cancel a running command or incomplete input when no text is selected.
+
+Ctrl + Shift + T — Open a new default Windows Terminal tab.
+
+Ctrl + Tab — Switch terminal tabs.
+
+Ctrl + Shift + W — Close current terminal tab.
+
+Terminal shortcuts use default configurable bindings.
+
+## Security reminder
+
+Never include passwords in command history or documentation. Redact personal email addresses, account identifiers, MAC addresses, Wi-Fi network names and unrelated shared resources before public publication.

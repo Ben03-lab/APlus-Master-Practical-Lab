@@ -1,0 +1,59 @@
+TASK 01 - PRINTER INVENTORY AND IDENTIFICATION
+================================================
+
+WINDOWS QUICK ACCESS
+--------------------
+ms-settings:printers
+
+Purpose:
+Opens Windows Printers & scanners settings.
+
+
+POWERSHELL PRINTER INVENTORY
+----------------------------
+Get-Printer
+
+Purpose:
+Retrieves installed printers.
+
+
+Get-Printer | Format-Table Name, DriverName, PortName, PrinterStatus -AutoSize
+
+Purpose:
+Displays printer properties in table format.
+
+
+Get-Printer | Format-List Name, DriverName, PortName, PrinterStatus
+
+Purpose:
+Displays detailed printer properties vertically.
+
+
+NETWORK CONFIGURATION
+---------------------
+ipconfig
+
+Purpose:
+Displays workstation IP configuration.
+
+
+Get-NetIPConfiguration
+
+Purpose:
+Retrieves network interface configuration,
+IP addresses, gateways, and DNS information.
+
+
+NETWORK CONNECTIVITY VERIFICATION
+---------------------------------
+ping 192.168.0.22
+
+Purpose:
+Tests ICMP reachability to the printer.
+
+
+Test-NetConnection -ComputerName 192.168.0.22
+
+Purpose:
+Tests connectivity and identifies the source
+address, interface, and ping result.

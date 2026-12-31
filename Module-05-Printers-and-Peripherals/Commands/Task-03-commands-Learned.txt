@@ -1,0 +1,94 @@
+TASK 03 - PRINTER PROPERTIES AND PREFERENCES
+================================================
+
+WINDOWS QUICK ACCESS
+--------------------
+ms-settings:printers
+
+Purpose:
+Opens Windows Printers & scanners settings.
+
+
+DEFAULT PRINTER INVENTORY
+-------------------------
+Get-CimInstance -ClassName Win32_Printer |
+Format-Table Name, Default -AutoSize
+
+Purpose:
+Displays installed printers and identifies
+their default status.
+
+
+TARGETED DEFAULT PRINTER QUERY
+------------------------------
+Get-CimInstance -ClassName Win32_Printer |
+Where-Object { $_.Default -eq $true } |
+Select-Object Name, Default
+
+Purpose:
+Retrieves only the current user's default printer.
+
+
+STORE A PRINTER OBJECT
+----------------------
+$printer = Get-CimInstance -ClassName Win32_Printer |
+Where-Object { $_.Name -eq "Canon TR8600 series" }
+
+Purpose:
+Retrieves the intended printer object and
+stores it in the $printer variable.
+
+Verify that exactly one intended printer
+object was selected before modifying it.
+
+
+CONFIGURE DEFAULT PRINTER
+-------------------------
+Invoke-CimMethod -InputObject $printer -MethodName SetDefaultPrinter
+
+Purpose:
+Sets the selected printer as the default
+for the current user.
+
+ReturnValue 0:
+The method reported successful execution.
+
+Always verify the result using the
+default printer query.
+
+
+PRINT CONFIGURATION INSPECTION
+------------------------------
+Get-PrintConfiguration -PrinterName "Canon TR8600 series" |
+Format-List
+
+Purpose:
+Displays available printing configuration
+properties.
+
+Verified properties:
+Collate       : True
+Color         : True
+DuplexingMode : OneSided
+PaperSize     : Letter
+
+
+POWERSHELL CONCEPTS
+------------------
+-ClassName   : Specifies a CIM class.
+$_           : Current pipeline object.
+-eq          : Equality comparison.
+$true        : Boolean true.
+$printer     : Variable storing an object.
+-InputObject : Object targeted by a command.
+-MethodName  : Method to execute.
+
+
+TERMINOLOGY
+-----------
+PPM      : Pages per minute.
+DPI      : Dots per inch.
+Duplex   : Double-sided printing.
+Simplex  : Single-sided printing.
+Collate  : Organize copies into document sets.
+Spooling : Queue and schedule print jobs.

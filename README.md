@@ -56,7 +56,7 @@ evidence where applicable.
 | 02 | Hardware Diagnostics | Completed |
 | 03 | Windows Startup and System Recovery | Completed |
 | 04 | Drivers and Devices | Completed |
-| 05 | Printers and Peripherals | Planned |
+| 05 | Printers and Peripherals | Completed |
 | 06 | Workstation Deployment | Planned |
 | 07 | Microsoft 365 Support | Planned |
 | 08 | System Performance | Planned |

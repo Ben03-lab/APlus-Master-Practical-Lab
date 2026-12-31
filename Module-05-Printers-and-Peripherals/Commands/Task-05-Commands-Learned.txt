@@ -1,0 +1,329 @@
+# TASK 05 — COMMANDS LEARNED
+
+PRINT SPOOLER SERVICE MANAGEMENT AND RECOVERY
+
+Environment: HOST01 — Windows 11  
+Shell: Windows PowerShell 5.1  
+Date: December 29, 2026
+
+## 01. Open Windows Services
+
+```
+services.msc
+```
+
+Purpose: Opens the graphical Windows Services management console.
+
+## 02. Check Print Spooler status
+
+```
+Get-Service -Name Spooler
+```
+
+- Get-Service: Retrieves Windows service objects.
+- -Name: Specifies the internal service name.
+- Spooler: Internal name of the Print Spooler service.
+
+## 03. Display detailed service properties
+
+```
+Get-Service -Name Spooler |
+    Format-List Name, DisplayName, Status, StartType
+```
+
+- Pipeline (|): Passes the output of one command to another.
+- Format-List: Displays selected properties vertically.
+- StartType: Displays the startup configuration.
+
+## 04. Identify required services
+
+```
+Get-Service -Name Spooler -RequiredServices
+```
+
+Purpose: Identifies components that the Print Spooler requires.
+
+Observed: RPCSS and HTTP.
+
+## 05. Identify dependent services
+
+```
+Get-Service -Name Spooler -DependentServices
+```
+
+Purpose: Identifies registered services that depend on Print Spooler.
+
+Observed: No dependent services returned.
+
+## 06. Retrieve detailed service information using CIM
+
+```
+Get-CimInstance -ClassName Win32_Service -Filter "Name='Spooler'" |
+    Format-List Name, DisplayName, State, StartMode, StartName, PathName, ProcessId
+```
+
+- Get-CimInstance: Retrieves management information from CIM classes.
+- -ClassName: Specifies the management class.
+- Win32_Service: Represents Windows services.
+- -Filter: Limits the returned objects.
+- Name='Spooler': Selects the Print Spooler service.
+- StartName: Account used to run the service.
+- PathName: Service executable path.
+- ProcessId: Identifier of the running process.
+
+## 07. Stop the Print Spooler
+
+```
+Stop-Service -Name Spooler
+```
+
+Purpose: Stops the Windows printing service.
+
+Requires appropriate administrative rights.
+
+Observed: Failed in standard PowerShell; succeeded in elevated PowerShell.
+
+Warning: Interrupts printing operations on the affected computer.
+
+## 08. Start the Print Spooler
+
+```
+Start-Service -Name Spooler
+```
+
+Purpose: Starts the stopped Print Spooler service.
+
+Requires appropriate administrative rights.
+
+## 09. Restart the Print Spooler
+
+```
+Restart-Service -Name Spooler
+```
+
+Purpose: Restarts the service without restarting the entire computer.
+
+Requires appropriate administrative rights.
+
+Review all affected print jobs before restarting the service.
+
+## 10. Enumerate installed printers
+
+```
+Get-Printer
+```
+
+Purpose: Retrieves registered printer objects.
+
+Observed: Failed with HRESULT 0x800706BA while the Print Spooler was stopped; succeeded following service restoration.
+
+## 11. Display printer properties as a table
+
+```
+Get-Printer |
+    Format-Table Name, DriverName, PortName, PrinterStatus -AutoSize
+```
+
+- Format-Table: Displays properties as columns.
+- -AutoSize: Adjusts column widths to improve readability.
+
+Long values may still be truncated when insufficient terminal width is available.
+
+## 12. Display printer properties as a list
+
+```
+Get-Printer |
+    Format-List Name, DriverName, PortName, PrinterStatus
+```
+
+Purpose: Displays detailed properties vertically.
+
+Important: Format-List does not support the -AutoSize parameter.
+
+## 13. Retrieve jobs from all printers
+
+```
+Get-Printer | Get-PrintJob
+```
+
+Purpose: Passes printer objects to Get-PrintJob to retrieve pending jobs.
+
+No output without an error indicates that no jobs were returned at query time.
+
+## 14. Inspect jobs for a specific printer
+
+```
+Get-PrintJob -PrinterName "Canon TR8600 series" |
+    Format-List ID, DocumentName, JobStatus, SubmittedTime
+```
+
+- -PrinterName: Targets the specified logical printer.
+- ID: Print job identifier.
+- DocumentName: Submitted document name.
+- JobStatus: Reported job state.
+- SubmittedTime: Time of job submission.
+
+## 15. Inspect the spool directory
+
+```
+Get-ChildItem -Path "C:\Windows\System32\spool\PRINTERS" -Force
+```
+
+- Get-ChildItem: Lists directory contents.
+- -Path: Specifies the directory to inspect.
+- -Force: Includes hidden and system items, subject to permissions.
+
+This inspection does not delete or modify files.
+
+## 16. Display detailed spool file information
+
+```
+Get-ChildItem -Path "C:\Windows\System32\spool\PRINTERS" -Force |
+    Format-Table Name, Extension, Length, LastWriteTime -AutoSize
+```
+
+- Name: Filename.
+- Extension: File extension.
+- Length: File size in bytes.
+- LastWriteTime: Most recent modification time.
+
+Observed files:
+
+00002.SHD — 17,168 bytes  
+00002.SPL — 52,607 bytes
+
+## 17. Remove the identified shadow file
+
+```
+Remove-Item -LiteralPath "C:\Windows\System32\spool\PRINTERS\00002.SHD"
+```
+
+Purpose: Deletes the specific test job metadata file.
+
+- Remove-Item: Deletes a file or other specified item.
+- -LiteralPath: Uses the exact supplied path without interpreting wildcard characters.
+
+## 18. Remove the identified spool data file
+
+```
+Remove-Item -LiteralPath "C:\Windows\System32\spool\PRINTERS\00002.SPL"
+```
+
+Purpose: Deletes the specific test job data file.
+
+Warning: Commands 17 and 18 are lab-specific examples. Never reuse these filenames without identifying the current affected job and obtaining authorization. Stop the Spooler before manual spool file removal.
+
+## 19. Clear the PowerShell screen
+
+```
+Clear-Host
+```
+
+Alternative:
+
+```
+cls
+```
+
+Purpose: Clears the visible terminal display, not command history.
+
+## 20. Additional reference commands
+
+The following are useful related commands or alternatives. They were not independently verified through screenshots in this task.
+
+```
+Get-Process -Name spoolsv
+```
+
+Purpose: Inspects the running Print Spooler process.
+
+```
+Get-Printer |
+    Format-Table Name, DriverName, PortName, PrinterStatus -AutoSize -Wrap
+```
+
+Purpose: Allows long table values to wrap onto additional lines.
+
+```
+Get-Help Format-List
+```
+
+Purpose: Retrieves available help for Format-List.
+
+```
+Get-Command -Name Format-List -Syntax
+```
+
+Purpose: Inspects supported parameters and command syntax.
+
+```
+Get-Command -Name Set-Service -Syntax
+```
+
+Purpose: Reviews the syntax for modifying service configuration without making changes.
+
+## 21. Keyboard shortcut reference
+
+WINDOWS ADMINISTRATION
+
+Windows + R — Run  
+Windows + X — Quick Link administrative menu  
+Windows + I — Settings  
+Windows + E — File Explorer  
+Windows + Shift + S — Screen capture  
+Ctrl + Shift + Esc — Task Manager  
+Windows + L — Lock workstation  
+Alt + Tab — Switch applications  
+Alt + F4 — Close active application
+
+WINDOWS TERMINAL AND POWERSHELL
+
+Ctrl + C — Cancel command/input when no text is selected  
+Ctrl + Shift + C — Copy selected terminal text  
+Ctrl + Shift + V — Paste into terminal  
+Ctrl + - — Decrease font size  
+Ctrl + + — Increase font size  
+Ctrl + 0 — Reset font size  
+Ctrl + Shift + T — New Terminal tab  
+Ctrl + Shift + W — Close active Terminal tab  
+Ctrl + Tab — Next Terminal tab  
+Up Arrow — Previous command  
+Down Arrow — Newer command  
+Tab — Auto-completion  
+Shift + Tab — Reverse completion  
+Home — Beginning of input line  
+End — End of input line  
+Ctrl + Backspace — Delete previous word
+
+GENERAL APPLICATIONS
+
+Ctrl + P — Print  
+Ctrl + S — Save  
+Ctrl + Shift + S — Save As in many applications  
+Ctrl + A — Select all  
+Ctrl + C — Copy  
+Ctrl + X — Cut  
+Ctrl + V — Paste  
+Ctrl + Z — Undo  
+Ctrl + F — Find  
+Ctrl + N — New  
+Ctrl + O — Open
+
+Keyboard behavior may vary by application and customized keybindings.
+
+## 22. Quick recovery workflow
+
+1. Inspect printer queues.
+2. Check Print Spooler status.
+3. Attempt normal cancellation first.
+4. Restart the Spooler if appropriate.
+5. If necessary and authorized, identify affected spool files.
+6. Stop the Spooler and verify Stopped.
+7. Remove only the verified affected files.
+8. Verify file removal.
+9. Start the Spooler.
+10. Verify service and queue status.
+11. Generate and inspect a test page.
+12. Document the resolution.
+
+END OF TASK 05 — COMMANDS LEARNED
